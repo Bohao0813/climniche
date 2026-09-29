@@ -34,3 +34,14 @@ including the fitted climatic metric weights, are stored under
 
 Set `CLIMNICHE_CASE_RUN` to reuse a named output directory when running the
 downstream contribution, screening and time-series scripts.
+
+## Conceptual figure
+
+`vignettes/figures/climniche-concept.pdf` is the edited source for Figure 1.
+The README and method vignette use its 600 dpi PNG export at
+`man/figures/climniche-concept.png`. To refresh the export from the package
+root with Poppler:
+
+```sh
+pdftoppm -singlefile -r 600 -png vignettes/figures/climniche-concept.pdf man/figures/climniche-concept
+```
