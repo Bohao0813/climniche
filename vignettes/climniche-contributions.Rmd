@@ -11,12 +11,10 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center")
 ```
 
-Climatic Displacement and Niche Distance Shift describe the magnitude and
-centre-relative direction of projected climatic change. Climatic
-Reconfiguration is derived from that geometry, while Niche Boundary
-Exceedance is a separate radial boundary comparison. The contribution terms
-partition the change in squared distance from the current niche reference
-centre among the fitted climate variables at each cell.
+Which climatic variables account for movement towards or away from the
+species' average climate, and does their contribution vary geographically?
+The analysis partitions the change in squared distance from the reference
+centre among the fitted climatic variables at each location.
 
 ## Cell level contributions
 
@@ -45,12 +43,13 @@ $$
 so that
 
 $$
-\sum_j V_{ij} = \psi_{1i} - \psi_{0i}
+\sum_j V_{ij} = r_{1i}^2 - r_{0i}^2
                = R_i(r_{1i} + r_{0i}),
 $$
 
-where $R_i$ is Niche Distance Shift. The contribution terms therefore
-attribute the squared-distance change underlying that metric. The dominant
+where $r_{0i}$ and $r_{1i}$ are current and future distances from the reference
+centre, and $R_i$ is Niche Distance Shift. Positive contributions increase
+squared distance and negative contributions reduce it. The dominant
 variable has the largest $\lvert V_{ij}\rvert$. Its dominance share is
 
 $$
@@ -114,7 +113,6 @@ names(contribution_summary) <- c(
 knitr::kable(contribution_summary, digits = 3, row.names = FALSE)
 ```
 
-These contributions decompose future minus current squared niche distance.
-They do not estimate SDM variable importance or causal climatic effects. When
-the fitted metric matrix is non-diagonal, each variable contribution also
-contains its allocated cross-variable terms in the fitted climatic basis.
+These contributions describe climatic distance change, not SDM predictor
+importance. With a non-diagonal metric matrix, each contribution also includes
+the variable's allocated cross-variable terms.

@@ -1,5 +1,15 @@
 # climniche 0.3.8
 
+## Documentation
+
+* Added a conceptual figure and a reproducible two-site example linking equal
+  climatic displacement to different future distances and boundary exceedance.
+* Clarified the empirical climatic niche reference, the roles of location and
+  climatic variable weights, and the interpretation of distribution-wide and
+  temporal summaries.
+
+## Changes
+
 * Aligned the README, vignettes, reports and Reference terminology around the
   current climatic niche reference and the four-step fitting and projection
   workflow.

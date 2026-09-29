@@ -57,9 +57,9 @@ calculations. With \code{scale = TRUE}, supply a centre in the standardised
 climatic space. If omitted, the centre is the weighted mean of current
 reference rows.}
 
-\item{sensitivity}{Optional non-negative climatic metric weights. These
-define relative contributions to distance and are not physiological
-sensitivity estimates unless supplied from an independent analysis.}
+\item{sensitivity}{Optional non-negative climatic variable weights defining
+relative contributions to distance. Retained variables receive equal
+weights by default. These are separate from the location weights in \code{occupied}.}
 
 \item{A}{Optional square metric matrix defined for the fitted climatic
 space. When supplied, it overrides \code{sensitivity}, \code{cnfa}, and \code{metric} for
@@ -70,7 +70,7 @@ variable-level climatic metric weights. \code{"factor"} constructs a weighted
 metric from the \code{co} and \code{eig} components of a compatible CENFA object.}
 
 \item{boundary}{Weighted quantile used to define the empirical radial
-boundary of the current reference niche. Must be between 0 and 1.}
+boundary of the empirical climatic niche reference. Must be between 0 and 1.}
 
 \item{scale}{Logical. If \code{TRUE}, current and future values are centred and
 scaled with the current-layer mean and standard deviation before distances

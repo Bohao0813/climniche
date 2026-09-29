@@ -4,10 +4,11 @@
 
 # climniche
 
-Current-to-future climatic distance shows how much climate changes at a site,
-but not where projected conditions fall within the climatic niche represented
-by a species' current distribution. `climniche` calculates both the local
-displacement and the niche position reached.
+The places with the largest climatic changes need not be those where future
+conditions extend furthest beyond a species' current climatic range.
+`climniche` measures local climate change alongside movement towards or away
+from the species' average climate and the distance beyond its estimated
+climatic range.
 
 [![R-CMD-check](https://github.com/Bohao0813/climniche/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Bohao0813/climniche/actions/workflows/R-CMD-check.yaml)
 [![CRAN status](https://www.r-pkg.org/badges/version/climniche)](https://CRAN.R-project.org/package=climniche)
@@ -15,7 +16,10 @@ displacement and the niche position reached.
 
 Website: <https://bohao0813.github.io/climniche/>
 
-![Niche climate exposure concept](man/figures/niche-climate-exposure.svg)
+[![Equal climatic change, different exposure: the climatic reference, two sites, metric responses and boundary exceedance](man/figures/climniche-concept.png)](https://raw.githubusercontent.com/Bohao0813/climniche/main/man/figures/climniche-concept.png)
+
+*Equal climatic change, different exposure. A conceptual example calculated
+with climniche; [calculation and interpretation](https://bohao0813.github.io/climniche/articles/climniche-method.html).*
 
 ## Installation
 
@@ -32,46 +36,36 @@ install.packages("remotes")
 remotes::install_github("Bohao0813/climniche")
 ```
 
-## Climate exposure relative to the current climatic niche
+## What climniche measures
 
-Non-negative location weights define the current climatic niche reference.
-These weights may come from occurrence records, range maps, binary SDMs or
-continuous suitability maps. At each site, projected climate is compared with
-both the local current climate and the shared niche centre and empirical radial
-boundary. Field names use snake case in R objects; figures and reports use the
-formal names below.
+A species' current distribution describes the climates it encounters.
+`climniche` summarises these conditions by a weighted average and an estimated
+climatic range, called the **empirical climatic niche reference**. This
+reference remains fixed when future conditions are evaluated.
 
-- Climatic Displacement (`climate_change_amount`): distance between current
-  and future conditions at the same site under the fitted climatic metric.
+- Climatic Displacement (`climate_change_amount`): the amount of climatic
+  change at a location, measured as the distance between present and future climate.
 - Niche Distance Shift (`niche_distance_change`): signed change in distance
-  from the current climatic niche reference centre.
-- Climatic Reconfiguration (`climate_reconfiguration`): non-radial component
-  of Climatic Displacement that is not captured by Niche Distance Shift. It is
-  derived from those two quantities.
-- Niche Boundary Exceedance (`niche_boundary_exceedance`): positive excess of
-  future niche distance beyond the empirical radial boundary of the current
-  climatic niche reference.
-
-Climatic Displacement, Niche Distance Shift and Climatic Reconfiguration obey
-the fitted geometric identity $D_i^2 = R_i^2 + C_i^2$. Climatic
-Reconfiguration is therefore not an independent exposure dimension. Niche
-Boundary Exceedance is a future boundary-relative state rather than a change
-in boundary status. Locations with similar Climatic Displacement can therefore
-be distinguished by where their projected climates fall within or beyond the
-current niche.
+  from the weighted average climate. Negative values indicate movement towards
+  this average; positive values indicate movement away.
+- Climatic Reconfiguration (`climate_reconfiguration`): the part of climatic
+  displacement not expressed as a change in distance from that average.
+- Niche Boundary Exceedance (`niche_boundary_exceedance`): the distance by
+  which future conditions exceed the estimated climatic range. It is zero
+  at or within the boundary.
 
 ## Workflow
 
 Every input interface follows the same four steps.
 
-1. Match current and projected climatic variables and locations, then convert
-   species distribution data to non-negative reference weights.
-2. Fit preprocessing and standardisation to current climate, construct the
-   climatic distance and estimate the weighted niche centre and boundary.
-3. Hold that fitted reference fixed while calculating the four reported
-   quantities and climatic-variable contributions for projected conditions.
-4. Return location-level values, weighted summaries, maps and reports from the
-   same fitted niche reference.
+1. Supply present and future values of the same climatic variables at matching
+   locations, together with species distribution data as location weights.
+2. Remove near-constant and highly correlated variables, standardise the
+   retained variables using current climate, and estimate the reference.
+3. Keep the transformation, climatic variable weights, centre and boundary
+   fixed while evaluating future conditions.
+4. Extract results at each location, summarise the distribution, and draw maps
+   or write reports.
 
 `fit_climniche()` accepts numeric matrices and data frames.
 `fit_climniche_raster()` accepts `RasterLayer`, `RasterStack` and `RasterBrick`
@@ -84,8 +78,10 @@ reference can also be created with `fit_climniche_reference()` and reused with
 ```r
 library(climniche)
 
+# Generate example climates and a current distribution.
 sim <- simulate_climniche()
 
+# Compare present and future conditions at the same locations.
 fit <- fit_climniche(
   current = sim[["current"]],
   future = sim[["future_away"]],
@@ -93,26 +89,26 @@ fit <- fit_climniche(
   sensitivity = sim[["sensitivity"]]
 )
 
+# Summarise exposure within the current distribution.
 climniche_summary(fit)
 climniche_report(fit, species = "example species")
 plot_climniche_summary_figure(fit)
 ```
 
-`fit_climniche_raster()` and `fit_climniche_terra()` accept binary reference
-rasters and continuous SDM suitability rasters. Continuous values remain
-weights; `occupied_threshold` only sets values at or below the cutoff to zero.
-The supplied numerical scale is used as a relative weighting scale, not as an
-occurrence probability. `domain` limits the cells evaluated, while
-`study_region` adds an optional boundary to maps.
+Location weights can represent occurrence records, range maps, binary SDMs or
+continuous suitability. The raster interfaces accept binary and continuous
+reference rasters. `occupied_threshold` sets values at or below the cutoff to
+zero and retains larger values as continuous weights. `domain` limits the
+analysis to a study region; `study_region` adds its outline to maps.
 
 ## Through time
 
-`fit_climniche_series()` holds the fitted current niche reference, climatic
-weighting matrix and empirical radial boundary fixed across ordered
-projections. For spatial series, future missing cells do not alter this
-reference; comparisons use cells available in every projection.
+`fit_climniche_series()` uses the same current climatic reference across future
+periods. This allows the extent and degree of boundary exceedance to be
+compared through time.
 
 ```r
+# Create four illustrative future projections.
 future <- lapply(c(0.25, 0.50, 0.75, 1), function(fraction) {
   sim[["current"]] + fraction *
     (sim[["future_away"]] - sim[["current"]])
@@ -131,42 +127,24 @@ departure <- climniche_departure(series)
 plot_climniche_time(series)
 ```
 
-Range summaries separate the Weighted Niche Boundary Exceedance Fraction from
-Conditional Relative Niche Boundary Exceedance. Their product is Range Mean
-Relative Niche Boundary Exceedance. These are weighted summaries of Niche
-Boundary Exceedance, not additional cell-level exposure metrics.
-Optional aggregation and raster cell area weights remain separate from the
-reference weights used to estimate the current climatic niche reference.
-`climniche_departure()` records the first supplied projection beyond the niche
-boundary and the fraction of supplied projections in which exceedance occurs.
-Persistent onset can be requested separately with `persistence`.
+`climniche_range_summary()` separates how much of the weighted distribution
+lies beyond the boundary from how far those conditions extend beyond it.
+`climniche_departure()` records the first supplied projection beyond the
+boundary and the fraction of projections with exceedance. Consecutive runs
+can be examined with `persistence`.
 
-## Ecological screening of climate exposure
+## Comparing exposure with habitat suitability
 
-`climniche_priority()` compares one climatic quantity with an ecological or
-management criterion using two-objective Pareto screening. The example below
-compares larger positive Niche Distance Shift with smaller Climatic
-Displacement in separate screens.
+`climniche_priority()` compares one exposure quantity with habitat suitability
+or another ecological criterion. Two-objective Pareto ranking can help locate
+potential exposure hotspots or guide the search for climatic refugia.
 
-```r
-positive_shift <- climniche_priority(
-  fit,
-  exposure = "niche_distance_change",
-  exposure_direction = "maximize"
-)
-
-low_displacement <- climniche_priority(
-  fit,
-  exposure = "climate_change_amount",
-  positive_only = FALSE,
-  exposure_direction = "minimize"
-)
-```
-
-Each result retains the decision plane, Pareto fronts and spatial Pareto depth.
-Supply an external ecological or management layer through `criterion` when the
-second objective is intended to represent evidence independent of the
-reference weighting surface.
+The current location weight is the default second criterion. Supply
+`criterion` to use another quantity, such as abundance or habitat condition.
+The [anchovy comparison](https://bohao0813.github.io/climniche/articles/climniche-priority.html)
+pairs continuous SDM suitability with larger positive Niche Distance Shift or,
+in a separate analysis, with smaller Climatic Displacement. The output retains
+both criteria, Pareto ranks and mapped depth scores.
 
 ## Climatic contributions
 
@@ -187,17 +165,11 @@ variable and its share within the selected reference cells.
 ## Worked example
 
 The [European anchovy example](https://bohao0813.github.io/climniche/articles/climniche-examples.html)
-demonstrates the fitted geometry and radial boundary comparison in the
-Mediterranean Sea. The
-[exposure through time example](https://bohao0813.github.io/climniche/articles/climniche-through-time.html)
-follows range-level exposure and persistent Niche Boundary Exceedance from
-2030 to 2090. The
-[ecological screening example](https://bohao0813.github.io/climniche/articles/climniche-priority.html)
-contrasts larger positive Niche Distance Shift with lower Climatic
-Displacement.
-The [climatic contribution example](https://bohao0813.github.io/climniche/articles/climniche-contributions.html)
-maps the fitted climate variables that account for squared niche distance
-change.
+asks whether the largest climatic changes occur where future conditions lie
+beyond the species' estimated climatic range in the Mediterranean Sea.
+Companion examples follow [exposure from 2030 to 2090](https://bohao0813.github.io/climniche/articles/climniche-through-time.html),
+identify [climatic variables contributing to spatial differences](https://bohao0813.github.io/climniche/articles/climniche-contributions.html),
+and [compare exposure with habitat suitability](https://bohao0813.github.io/climniche/articles/climniche-priority.html).
 
 ## Contributor
 

@@ -6,15 +6,16 @@ Date: 2026-08-28
 Authors@R: c(
     person("Bohao", "He", role = c("aut", "cre"), email = "bohao.he@polimi.it")
     )
-Description: Quantifies projected climatic change relative to the climatic
-    niche represented by a species' current distribution. A weighted current
-    reference defines the niche centre and empirical radial boundary. Present
-    and projected conditions at each location give local climatic displacement,
-    signed change in niche distance, a derived non-radial reconfiguration term,
-    and exceedance beyond the niche boundary. Occurrence records, range maps,
-    and binary or continuous species distribution model outputs can define
-    reference weights. Matrix and spatial workflows return location-level
-    values, weighted summaries, maps and climatic-variable contributions.
+Description: Quantifies climate exposure by comparing projected conditions
+    with the climates associated with a species' current distribution.
+    Location weights define an empirical climatic niche reference, summarised
+    by a weighted centre and radial boundary. The analysis measures local
+    climatic change, movement towards or away from the reference centre,
+    climatic reconfiguration, and distance beyond the boundary. Occurrence
+    records, range maps, and binary or continuous species distribution model
+    outputs can define location weights. Matrix and spatial workflows provide
+    location-level results, distribution-wide summaries, climatic variable
+    contributions and comparisons across future periods.
 License: MIT + file LICENSE
 URL: https://github.com/Bohao0813/climniche,
     https://bohao0813.github.io/climniche/

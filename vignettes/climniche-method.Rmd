@@ -1,8 +1,8 @@
 ---
-title: "Climatic niche geometry and workflow"
+title: "Understanding climate exposure"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Climatic niche geometry and workflow}
+  %\VignetteIndexEntry{Understanding climate exposure}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -11,173 +11,192 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center")
 ```
 
-`climniche` compares current and projected climate at each location with one
-current climatic niche reference. This vignette defines that reference, the
-four reported quantities and the fitting and projection workflow.
+Two locations can experience the same climatic change yet reach different
+conditions relative to a species' current climate. `climniche` measures both
+the amount of local change and where that change takes each location.
 
-## Current climatic niche reference
+```{r concept-figure, echo = FALSE, out.width = "100%"}
+knitr::include_graphics("../man/figures/climniche-concept.png")
+```
 
-Let $c_i$ and $f_i$ denote current and projected climate at location $i$. A
-non-negative weight $w_i$ determines how much that location contributes to the
-current climatic niche reference. Its centre is
+**Equal climatic change, different exposure.** (a) The current distribution
+and climate define the reference. (b) Identical displacements leave site A
+equally distant from the average climate but move site B beyond the boundary.
+(c) Metric responses vary with starting climate. (d) The gold area represents
+the weighted fraction beyond the boundary; the gold bracket shows the
+exceedance distance at site B. This is a conceptual example.
 
-$$
-\mu=\frac{\sum_i w_i c_i}{\sum_i w_i}.
-$$
+## Define the current climatic reference
 
-Distance is measured under a positive semidefinite climatic metric $A$:
+Species distribution data describe the climates associated with the current
+range. `climniche` summarises this distribution of climatic conditions by a
+weighted average and a radial boundary. This **empirical climatic niche
+reference** is a proxy for the species' current climatic niche.
 
-$$
-d_A(x,y)=\sqrt{(x-y)^\mathsf{T}A(x-y)}.
-$$
+Each location receives a non-negative weight $w_i$. Occurrence locations or
+locations inside a binary distribution map receive weight one; other
+locations receive zero. Continuous SDM suitability can supply continuous
+weights. An optional `occupied_threshold` sets low values to zero without
+changing the remaining values. With `occupied = NULL`, all locations receive
+equal weight and the reference describes the study region.
 
-If $r_{0i}=d_A(c_i,\mu)$, the weighted quantile
+By default, near-constant variables and one variable at a time from highly
+correlated pairs are removed. Retained variables are standardised using
+unweighted current-climate means and standard deviations. The same variables
+and transformation are used for future climate.
 
-$$
-B_q=Q_q^w(r_0)
-$$
-
-defines the empirical radial boundary. The transformation, metric, centre and
-boundary are fitted from current climate and remain fixed when projected
-conditions are evaluated.
-
-## Reported quantities
-
-At each location, `climniche` calculates
-
-$$
-\begin{aligned}
-D_i &= d_A(f_i,c_i),\\
-R_i &= d_A(f_i,\mu)-d_A(c_i,\mu),\\
-C_i &= \sqrt{\max(0,D_i^2-R_i^2)},\\
-E_i &= \max(0,d_A(f_i,\mu)-B_q).
-\end{aligned}
-$$
-
-Climatic Displacement ($D_i$) is the magnitude of local climatic change. Niche
-Distance Shift ($R_i$) is negative when projected climate moves towards the
-reference centre and positive when it moves away. Climatic Reconfiguration
-($C_i$) describes displacement that is not expressed as a change in distance
-from the centre. The three quantities satisfy
-$D_i^2=R_i^2+C_i^2$.
-
-If $r_{1i}=d_A(f_i,\mu)$ and $\theta_i$ is the angle between the centred current
-and projected vectors, then
+Let $c_i$ and $f_i$ be the transformed current and future climatic vectors at
+location $i$. The reference centre is
 
 $$
-C_i^2=2r_{0i}r_{1i}\{1-\cos(\theta_i)\}.
+\mu = \frac{\sum_i w_i c_i}{\sum_i w_i}.
 $$
 
-Climatic Reconfiguration is derived from Climatic Displacement and Niche
-Distance Shift. It is not a strict orthogonal projection or an independently
-estimated ecological process. Niche Boundary Exceedance ($E_i$) is separate
-from this decomposition and measures projected distance beyond $B_q$.
+Distance is measured under a symmetric positive semidefinite matrix $A$:
 
-## Workflow
+$$
+d_A(x,y) = \sqrt{(x-y)^\mathsf{T}A(x-y)}.
+$$
 
-Every input interface follows four steps.
+The location weights $w_i$ determine how locations contribute to the
+reference. The climatic variable weights in $A$ determine how variables
+contribute to distance. Standardised variables have equal weights by default;
+users can supply `sensitivity` or `A` to change their relative contributions.
 
-1. Match current and projected climatic variables and locations, then convert
-   occurrence, range or SDM data to non-negative reference weights.
-2. Fit preprocessing and standardisation to current climate, construct the
-   climatic metric and estimate the weighted niche centre and boundary.
-3. Hold the fitted reference fixed while calculating the four quantities and
-   climatic-variable contributions for projected conditions.
-4. Return location-level values, weighted summaries, maps and reports from the
-   same fitted reference.
+Writing $r_{0i}=d_A(c_i,\mu)$, the boundary is
 
-`fit_climniche()` accepts matrices and data frames. `fit_climniche_raster()`
-accepts `RasterLayer`, `RasterStack` and `RasterBrick` objects, whereas
-`fit_climniche_terra()` accepts `SpatRaster` objects. The current reference can
-also be fitted with `fit_climniche_reference()` and reused with
-`project_climniche()`. `fit_climniche_series()` applies one fitted reference to
-an ordered set of projections.
+$$
+B_q = Q_q^w(r_0).
+$$
+
+For `boundary = 0.95`, at least 95% of the current location weight lies at or
+within this distance. The boundary therefore encloses an estimated climatic
+range, rather than every climatic condition in the input data.
+
+## Compare current and future climate
+
+The transformation, climatic variable weights, centre and boundary remain
+fixed when future conditions are evaluated.
+
+**Climatic Displacement** measures the amount of local climatic change:
+
+$$
+D_i = d_A(f_i,c_i).
+$$
+
+**Niche Distance Shift** measures change in distance from the weighted average
+climate. Negative values indicate movement towards the average and positive
+values indicate movement away:
+
+$$
+R_i = d_A(f_i,\mu)-d_A(c_i,\mu).
+$$
+
+**Climatic Reconfiguration** captures the part of climatic displacement not
+expressed as a change in distance from the average:
+
+$$
+C_i = \sqrt{\max(0,D_i^2-R_i^2)}.
+$$
+
+Different combinations of climatic variables can be equally distant from the
+average. When those distances are equal, Niche Distance Shift is zero and
+Climatic Reconfiguration equals Climatic Displacement, as at site A in the
+figure. These three quantities satisfy $D_i^2=R_i^2+C_i^2$.
+
+**Niche Boundary Exceedance** measures how far future conditions lie beyond
+the estimated range:
+
+$$
+E_i = \max(0,d_A(f_i,\mu)-B_q).
+$$
+
+It is zero at or within the boundary and positive beyond it, as at site B.
+The comparison uses the future distance and the fixed boundary.
+
+## Reproduce the two-site comparison
+
+The conceptual example uses two climatic variables with equal distance
+weights. A symmetric distribution of current climates defines the reference.
+The coordinates are already on a common scale, so no preprocessing or scaling
+is applied.
 
 ```{r}
 library(climniche)
 
-sim <- simulate_climniche(n = 200, p = 6, seed = 7)
-fit <- fit_climniche(
-  current = sim[["current"]],
-  future = sim[["future_away"]],
-  occupied = sim[["occupied"]],
-  sensitivity = sim[["sensitivity"]]
-)
+# Define an illustrative current climatic distribution.
+current <- as.matrix(expand.grid(
+  climate_x = seq(-3, 3, length.out = 81),
+  climate_y = seq(-3, 3, length.out = 81)
+))
+location_weights <- exp(-rowSums(current^2) / 2)
 
-head(climniche_table(fit))
-```
-
-## Interpreting equal climatic displacement
-
-Four two-variable examples start one unit from a fixed centre. The towards and
-away examples have the same Climatic Displacement but opposite Niche Distance
-Shift. The fourth example changes climatic configuration while retaining the
-same niche distance.
-
-```{r}
-current <- matrix(
-  rep(c(1, 0), 4),
-  ncol = 2,
-  byrow = TRUE,
-  dimnames = list(
-    c("unchanged", "towards centre", "away from centre", "same niche distance"),
-    c("climate 1", "climate 2")
-  )
-)
-future <- rbind(
-  unchanged = c(1, 0),
-  `towards centre` = c(0, 0),
-  `away from centre` = c(2, 0),
-  `same niche distance` = c(0, 1)
-)
-colnames(future) <- colnames(current)
-
-geometry_fit <- fit_climniche(
-  current = current,
-  future = future,
-  occupied = rep(1, nrow(current)),
-  center = c(0, 0),
+reference <- fit_climniche_reference(
+  current,
+  occupied = location_weights,
   A = diag(2),
   scale = FALSE,
   preprocess = FALSE,
-  boundary = 0.95,
-  tolerance = 0
+  boundary = 0.95
 )
 
-geometry_table <- data.frame(
-  path = rownames(current),
-  `Climatic Displacement` = geometry_fit[["climate_change_amount"]],
-  `Niche Distance Shift` = geometry_fit[["niche_distance_change"]],
-  `Climatic Reconfiguration` =
-    geometry_fit[["climate_reconfiguration"]],
-  `Niche Boundary Exceedance` =
-    geometry_fit[["niche_boundary_exceedance"]],
-  check.names = FALSE
+# Apply the same climatic change at sites A and B.
+boundary_distance <- reference[["boundary_distance"]]
+current_sites <- boundary_distance * rbind(
+  A = c(-0.30, 0.40),
+  B = c(0.75, 0.40)
+)
+colnames(current_sites) <- colnames(current)
+future_sites <- sweep(
+  current_sites, 2, c(0.60 * boundary_distance, 0), "+"
 )
 
-knitr::kable(geometry_table, digits = 3)
+site_fit <- project_climniche(
+  reference,
+  future = future_sites,
+  current = current_sites
+)
+
+results <- climniche_table(site_fit, scope = "all")
+site_metrics <- results[c(
+  "climate_change_amount", "niche_distance_change",
+  "climate_reconfiguration", "niche_boundary_exceedance"
+)]
+names(site_metrics) <- c(
+  "Climatic Displacement", "Niche Distance Shift",
+  "Climatic Reconfiguration", "Niche Boundary Exceedance"
+)
+knitr::kable(cbind(Site = c("A", "B"), site_metrics), digits = 3)
 ```
 
-The towards and away examples both have $D_i=1$, with $R_i=-1$ and $R_i=1$,
-respectively. Moving to $(0,1)$ leaves niche distance unchanged, so $R_i=0$
-and all displacement is represented by Climatic Reconfiguration. Only the away
-example lies beyond the fitted boundary.
+The two sites have identical Climatic Displacement. At site A, the climatic
+combination changes without a net change in distance. At site B, future
+conditions are farther from the average and outside the boundary.
+
+## From locations to the current distribution
+
+The same projection can be applied to all reference locations. Their current
+weights are retained when summarising future conditions.
 
 ```{r}
-identity_error <- with(
-  geometry_fit,
-  climate_change_amount^2 -
-    niche_distance_change^2 -
-    climate_reconfiguration^2
-)
-max(abs(identity_error))
+# Apply the same change throughout the reference distribution.
+future <- sweep(current, 2, c(0.60 * boundary_distance, 0), "+")
+distribution_fit <- project_climniche(reference, future)
+climniche_range_summary(distribution_fit)
 ```
 
-## Using SDM outputs
+The weighted fraction beyond the boundary describes the extent of exceedance.
+The conditional mean describes its degree among locations beyond the
+boundary. This distinction underlies panel (d).
 
-Binary SDM output can define zero-one reference weights. Continuous suitability
-values can remain continuous; `occupied_threshold` sets values at or below a
-cutoff to zero without converting larger values to one. These weights define
-how current locations contribute to the climatic niche reference. They are not
-a projected suitability response, and the four `climniche` quantities remain
-distances and positions in climatic space.
+## Apply the workflow to a species
+
+`fit_climniche()` fits the reference and evaluates one future projection from
+matrices or data frames. `fit_climniche_raster()` and `fit_climniche_terra()`
+perform the same calculation for `raster` and `terra` objects, respectively.
+Climate rasters must share their grid and coordinate system. The spatial
+functions apply the study-domain mask and return results on that grid.
+
+The [Mediterranean example](climniche-examples.html) demonstrates these steps
+for European anchovy. [Exposure through time](climniche-through-time.html)
+uses one current reference across successive future projections.

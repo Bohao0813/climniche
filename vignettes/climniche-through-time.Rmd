@@ -24,23 +24,18 @@ change_rate <- read.csv(
 )
 ```
 
-A single future projection cannot distinguish whether Niche Boundary
-Exceedance spreads to additional cells or grows within cells already beyond
-the boundary. This example follows European anchovy (*Engraulis encrasicolus*)
-in the Mediterranean Sea at 2030, 2050, 2070 and 2090 under Bio-ORACLE
-SSP2-4.5.
-
-At each projection, Niche Boundary Exceedance is a future state relative to
-the fixed empirical radial boundary. It is not a before-and-after difference
-or an observed date of boundary crossing.
+How much of the current distribution experiences climate beyond its estimated
+range in successive projections, and does the degree of exceedance also
+increase? This example follows European anchovy (*Engraulis encrasicolus*) in
+the Mediterranean Sea at 2030, 2050, 2070 and 2090 under Bio-ORACLE SSP2-4.5.
 
 ## Fit one climatic reference
 
 The analysis uses the six Bio-ORACLE variables and the continuous anchovy SDM
 suitability layer prepared in the
-[Mediterranean example](climniche-examples.html). The current realised
-climatic niche is fitted once. Its centre, climatic weighting matrix and
-empirical radial boundary are then held fixed across all four projections.
+[Mediterranean example](climniche-examples.html). The empirical climatic niche
+reference is fitted once. Its centre, climatic variable weights and radial
+boundary are then held fixed across all four projections.
 
 ```{r series-fit, eval = FALSE}
 projection_years <- c(2030, 2050, 2070, 2090)
@@ -52,7 +47,7 @@ future_series <- list(
   ssp245_2090 = climate_2090
 )
 
-# Project each period into the same fitted climatic niche.
+# Compare all periods with the same current climatic reference.
 series <- fit_climniche_series(
   current = current_climate,
   future = future_series,
@@ -70,37 +65,38 @@ the same variables, names, resolution and cell alignment.
 
 ## Range-level exposure
 
-The temporal summaries are derived from Niche Boundary Exceedance; they are not
-additional cell-level exposure quantities. Let $E_{it}$ denote Niche Boundary
-Exceedance for cell $i$ at time $t$, $B$ the fitted radial boundary
-distance and $w_i$ the product of current SDM suitability and cell area.
+The summaries separate the extent of boundary exceedance from its degree.
+Let $E_{it}$ denote Niche Boundary Exceedance for location $i$ at time $t$ and
+$B$ the fitted boundary distance. The summary weight $a_i=w_i s_i$ combines
+the current suitability weight $w_i$ with raster cell area $s_i$.
 With `boundary_exceedance_tolerance = 0`,
 
 $$
 F_t =
-\frac{\sum_i w_i I(E_{it} > 0)}
-     {\sum_i w_i}
+\frac{\sum_i a_i I(E_{it} > 0)}
+     {\sum_i a_i}
 $$
 
 is the Weighted Niche Boundary Exceedance Fraction,
 
 $$
 S_t =
-\frac{\sum_i w_i (E_{it}/B) I(E_{it} > 0)}
-     {\sum_i w_i I(E_{it} > 0)}
+\frac{\sum_i a_i (E_{it}/B) I(E_{it} > 0)}
+     {\sum_i a_i I(E_{it} > 0)}
 $$
 
 is Conditional Relative Niche Boundary Exceedance, and
 
 $$
 M_t =
-\frac{\sum_i w_i (E_{it}/B) I(E_{it} > 0)}
-     {\sum_i w_i}
+\frac{\sum_i a_i (E_{it}/B) I(E_{it} > 0)}
+     {\sum_i a_i}
 = F_t S_t
 $$
 
 is Range Mean Relative Niche Boundary Exceedance. Here, $I(\cdot)$ is the
-indicator function.
+indicator function. Cell area affects these summaries but does not alter the
+location weights used to fit the climatic reference.
 
 ```{r range-code, eval = FALSE}
 range_summary <- climniche_range_summary(
@@ -180,9 +176,10 @@ knitr::include_graphics("figures/anchovy-climniche-through-time.png")
 
 The suitability- and area-weighted fraction beyond the boundary increases from
 7.7% in 2030 to 78.9% in 2090. Conditional Relative Niche Boundary Exceedance
-falls from 27.6% to 12.5% over the same period. This combination is consistent
-with the addition of cells with relatively small exceedance. Range Mean
-Relative Niche Boundary Exceedance rises from 2.1% to 9.9%.
+falls from 27.6% to 12.5% over the same period. Exceedance becomes more
+widespread even as its mean relative depth among locations beyond the boundary
+declines. Range Mean Relative Niche Boundary Exceedance, including zero values
+within the boundary, rises from 2.1% to 9.9%.
 
 ## Timing within the current distribution
 

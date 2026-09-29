@@ -22,13 +22,13 @@ navbar:
     examples:
       text: Examples
       menu:
-        - text: Climatic niche geometry and workflow
+        - text: Understanding climate exposure
           href: articles/climniche-method.html
         - text: Mediterranean example
           href: articles/climniche-examples.html
         - text: Exposure through time
           href: articles/climniche-through-time.html
-        - text: Ecological screening of climate exposure
+        - text: Exposure and habitat suitability
           href: articles/climniche-priority.html
         - text: Spatial climatic contributions
           href: articles/climniche-contributions.html
@@ -44,7 +44,7 @@ navbar:
       aria-label: GitHub
 home:
   title: climniche
-  description: Projected climate exposure relative to a species' current climatic niche.
+  description: Measure local climatic change and where it takes conditions relative to a species' current climatic range.
 authors:
   Bohao He:
     href: https://github.com/Bohao0813

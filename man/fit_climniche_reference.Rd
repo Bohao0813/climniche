@@ -61,12 +61,18 @@ fraction of the largest finite current standard deviation.}
 A \code{climniche_reference} object.
 }
 \description{
-Estimates the preprocessing, standardisation, current niche centre,
+Estimates the preprocessing, standardisation, reference centre,
 climatic weighting matrix and empirical radial boundary once. The resulting
 object can be reused with \code{\link[=project_climniche]{project_climniche()}} for several future periods or
 climate models.
 }
 \details{
+The empirical climatic niche reference summarises current climatic
+conditions by a location-weighted centre and radial boundary. It is a proxy
+for the species' current climatic niche. The weights in \code{occupied} determine
+the contribution of locations; \code{sensitivity} or \code{A} determines the
+contribution of climatic variables to distance.
+
 The reference object fixes the climatic space used for all subsequent
 projections. Future conditions do not alter the centre, weighting matrix,
 standardisation or empirical radial boundary.

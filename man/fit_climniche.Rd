@@ -34,7 +34,7 @@ are cells, sites, or samples. Columns are climate variables.}
 same rows and variables as \code{current}. Complete row and variable names are
 matched before fitting.}
 
-\item{occupied}{Reference information used to estimate the current climatic
+\item{occupied}{Location weights used to estimate the empirical climatic
 niche reference. Use \code{NULL} to give every row weight 1, a logical vector to mark
 reference rows, a numeric vector of length \code{nrow(current)} for continuous
 reference weights, or positive integer row indices for 0/1 reference cells.
@@ -55,9 +55,9 @@ calculations. With \code{scale = TRUE}, supply a centre in the standardised
 climatic space. If omitted, the centre is the weighted mean of current
 reference rows.}
 
-\item{sensitivity}{Optional non-negative climatic metric weights. These
-define relative contributions to distance and are not physiological
-sensitivity estimates unless supplied from an independent analysis.}
+\item{sensitivity}{Optional non-negative climatic variable weights defining
+relative contributions to distance. Retained variables receive equal
+weights by default. These are separate from the location weights in \code{occupied}.}
 
 \item{A}{Optional square metric matrix defined for the fitted climatic
 space. When supplied, it overrides \code{sensitivity}, \code{cnfa}, and \code{metric} for
@@ -68,7 +68,7 @@ variable-level climatic metric weights. \code{"factor"} constructs a weighted
 metric from the \code{co} and \code{eig} components of a compatible CENFA object.}
 
 \item{boundary}{Weighted quantile used to define the empirical radial
-boundary of the current reference niche. Must be between 0 and 1.}
+boundary of the empirical climatic niche reference. Must be between 0 and 1.}
 
 \item{scale}{Logical. If \code{TRUE}, current and future values are centred and
 scaled with the current-layer mean and standard deviation before distances
@@ -106,32 +106,39 @@ reference weights, fitted niche centre, metric matrix and effective
 settings.
 }
 \description{
-Estimates projected climatic change at each site relative to a fitted
-current niche reference.
+Compares the amount of climatic change at each location with movement
+towards or away from the current reference centre and distance beyond its
+estimated climatic range.
 }
 \details{
-Let current and future climatic conditions at cell \eqn{i} be \eqn{c_i} and
-\eqn{f_i}. Let \eqn{\mu} be the centre of the current climatic niche reference,
-and let \eqn{d_A(x, y)} be the climatic distance under weighting matrix
-\eqn{A}. Climatic Displacement and Niche Distance Shift form the primary
-geometric pair:
+The empirical climatic niche reference summarises the current distribution
+of climatic conditions by a weighted centre and radial boundary. It is a
+proxy for the species' current climatic niche. With \code{occupied = NULL}, it
+instead describes the study region.
 
-Climatic Displacement:
+Let \eqn{c_i} and \eqn{f_i} be current and future climatic conditions at
+location \eqn{i} in the fitted climatic space, \eqn{\mu} the reference
+centre, and \eqn{d_A(x, y)} the distance under climatic weighting matrix
+\eqn{A}. The four quantities are:
+
+Climatic Displacement, the amount of local climatic change:
 \deqn{D_i = d_A(f_i, c_i)}
 
-Niche Distance Shift:
+Niche Distance Shift, the signed change in distance from the centre:
 \deqn{R_i = d_A(f_i, \mu) - d_A(c_i, \mu)}
 
-Climatic Reconfiguration:
+Climatic Reconfiguration, the displacement not expressed as a distance shift:
 \deqn{C_i = \sqrt{\max(0, D_i^2 - R_i^2)}}
 
-Niche Boundary Exceedance:
+Niche Boundary Exceedance, the distance beyond the fitted boundary:
 \deqn{E_i = \max(0, d_A(f_i, \mu) - B_q)}
 
-where \eqn{B_q} is the \eqn{q}-th weighted quantile of current reference cell
-distances from the reference centre. Climatic Reconfiguration is
-derived from Climatic Displacement and Niche Distance Shift. Niche Boundary
-Exceedance is a separate comparison with the fitted radial boundary.
+Here \eqn{B_q} is the \eqn{q}-th location-weighted quantile of current
+distances from the centre. Negative Niche Distance Shift indicates movement
+towards the centre; positive values indicate movement away. When current
+and future distances are equal, Niche Distance Shift is zero and Climatic
+Reconfiguration equals Climatic Displacement. Niche Boundary Exceedance is
+zero at or within the boundary and positive beyond it.
 }
 \section{Reported fields}{
 

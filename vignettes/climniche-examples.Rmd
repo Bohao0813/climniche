@@ -11,10 +11,12 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center")
 ```
 
-This example evaluates projected climate exposure for European anchovy
-(*Engraulis encrasicolus*) in the Mediterranean Sea. Current and SSP2-4.5
-conditions use six Bio-ORACLE v3 surface variables. A continuous
-presence-background SDM supplies the current reference weights.
+For European anchovy (*Engraulis encrasicolus*) in the Mediterranean Sea, do
+the largest local climatic changes occur where future conditions lie beyond
+the species' estimated climatic range? This example compares the amount of
+change with its consequences for distance from the species' average climate.
+It uses six Bio-ORACLE v3 surface variables under SSP2-4.5 and current location
+weights from a continuous presence-background SDM.
 
 ```{r}
 library(climniche)
@@ -39,8 +41,9 @@ metric_weights <- read.csv(
 ## Climatic data
 
 The six retained variables describe temperature, salinity, pH and water
-movement. Current and future layers have identical variables, resolution and
-cell order.
+movement. Current layers represent 2000-2019, except pH (2000-2018); future
+layers represent 2050. Current and future layers have identical variables,
+resolution and cell order.
 
 ```{r}
 variable_table <- subset(
@@ -54,8 +57,8 @@ variable_table
 
 The diagonal climatic metric uses the ratio of current-domain variance to
 occurrence-cell variance, bounded to 0.25-4 and normalised to mean one. These
-weights define the relative distance scale for this case study; they are not
-physiological sensitivity estimates.
+weights determine each variable's contribution to climatic distance. They
+are separate from the location weights supplied by SDM suitability.
 
 ```{r}
 weight_table <- merge(
@@ -94,10 +97,12 @@ climatic_weights <- setNames(
 
 ## Climate exposure relative to the current niche
 
-Suitability values at or below the SDM threshold receive zero reference
-weight. Values above the threshold retain their continuous values.
+The SDM cutoff was selected by maximising TSS on the held-out
+presence-background data. Suitability values at or below it receive zero
+location weight; values above it retain their continuous values.
 
 ```{r}
+# Retain suitability weights within the current modelled distribution.
 anchovy_fit <- fit_climniche(
   current = current_climate,
   future = future_climate,
@@ -110,40 +115,13 @@ anchovy_fit <- fit_climniche(
 climniche_summary(anchovy_fit)
 ```
 
-Let current and future climatic conditions at cell $i$ be $c_i$ and
-$f_i$, the centre of the current climatic niche reference be $\mu$, and the
-fitted climatic distance be $d_A$. The reported quantities are
-
-$$
-\begin{aligned}
-D_i &= d_A(f_i,c_i),\\
-R_i &= d_A(f_i,\mu)-d_A(c_i,\mu),\\
-C_i &= \sqrt{\max(0,D_i^2-R_i^2)},\\
-E_i &= \max(0,d_A(f_i,\mu)-B_q).
-\end{aligned}
-$$
-
-Climatic Displacement ($D_i$) and Niche Distance Shift ($R_i$) form the
-primary geometric pair. Climatic Reconfiguration ($C_i$) is derived from
-them as the non-radial component of Climatic Displacement; it is not an
-independently estimated process. Niche Boundary Exceedance ($E_i$) compares
-the future distance with the weighted empirical radial boundary $B_q$.
-
-The identity can be checked directly from the fitted object.
-
-```{r}
-geometry_error <- with(
-  anchovy_fit,
-  climate_change_amount^2 -
-    niche_distance_change^2 -
-    climate_reconfiguration^2
-)
-max(abs(geometry_error))
-```
-
-Niche Boundary Exceedance describes the future boundary-relative state. A
-positive value is an excess distance beyond $B_q$; it does not by itself
-show that the cell crossed the boundary between current and future conditions.
+Climatic Displacement measures how much climate changes at each location.
+Niche Distance Shift shows whether conditions become closer to or farther
+from the weighted average climate. Climatic Reconfiguration retains changes
+not expressed as a distance shift, and Niche Boundary Exceedance measures how
+far future conditions extend beyond the estimated climatic range. The
+[method example](climniche-method.html) gives the definitions and a two-site
+comparison.
 
 ## Mediterranean maps
 
@@ -151,6 +129,7 @@ The full raster workflow uses the same climatic variables and reference
 weights.
 
 ```{r mediterranean-maps-code, eval = FALSE}
+# Fit and map exposure within the Mediterranean study region.
 spatial_fit <- fit_climniche_terra(
   current = current_layers[[climate_variables]],
   future = future_layers[[climate_variables]],
@@ -181,12 +160,12 @@ knitr::include_graphics("figures/anchovy-mediterranean-maps.png")
 
 ## Summary figure
 
-Panel (a) shows the primary geometric pair. Panel (b) places the derived
-Climatic Reconfiguration term against the boundary-relative future state.
-Panel (c) gives each climatic variable's mean absolute share of the change in
-squared niche distance. These are climatic distance contributions, not SDM
-variable importance. Panel (d) shows the weighted distributions of the
-reported quantities.
+Panel (a) compares Climatic Displacement with Niche Distance Shift. Locations
+with similar amounts of change can move different distances towards or away
+from the average climate. Panel (b) compares Climatic Reconfiguration with
+Niche Boundary Exceedance. Panel (c) gives each variable's weighted mean
+absolute share of the change in squared niche distance, rather than SDM
+variable importance. Panel (d) shows the weighted metric distributions.
 
 ```{r summary-figure-code, eval = FALSE}
 variable_labels <- setNames(

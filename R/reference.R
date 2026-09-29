@@ -1,6 +1,6 @@
 #' Fit a current climatic niche reference
 #'
-#' Estimates the preprocessing, standardisation, current niche centre,
+#' Estimates the preprocessing, standardisation, reference centre,
 #' climatic weighting matrix and empirical radial boundary once. The resulting
 #' object can be reused with [project_climniche()] for several future periods or
 #' climate models.
@@ -29,6 +29,12 @@
 #' @return A `climniche_reference` object.
 #'
 #' @details
+#' The empirical climatic niche reference summarises current climatic
+#' conditions by a location-weighted centre and radial boundary. It is a proxy
+#' for the species' current climatic niche. The weights in `occupied` determine
+#' the contribution of locations; `sensitivity` or `A` determines the
+#' contribution of climatic variables to distance.
+#'
 #' The reference object fixes the climatic space used for all subsequent
 #' projections. Future conditions do not alter the centre, weighting matrix,
 #' standardisation or empirical radial boundary.
@@ -138,15 +144,15 @@ fit_climniche_reference <- function(
 #' @return A `climniche_fit` object using the fixed reference.
 #'
 #' @details
-#' Let \eqn{A} be the fitted weighting matrix and let \eqn{\mu} be the realised
-#' niche centre. In the transformed climatic space, write the current and
+#' Let \eqn{A} be the climatic weighting matrix and \eqn{\mu} the fitted
+#' reference centre. In the transformed climatic space, write the current and
 #' future centred vectors as \eqn{z_0} and \eqn{z_1}, with lengths \eqn{r_0}
 #' and \eqn{r_1}. When both lengths are positive, let \eqn{\theta} be the angle
 #' between those vectors. Climatic Reconfiguration satisfies
 #' \deqn{C_i^2 = 2 r_{0i} r_{1i} (1 - \cos(\theta_i)).}
-#' It therefore depends on angular change and current and future niche
-#' distances. It is derived from Climatic Displacement and Niche Distance
-#' Shift, not fitted as an independent process.
+#' Different climatic combinations can have the same distance from the centre.
+#' In that case Niche Distance Shift is zero and Climatic Reconfiguration
+#' equals Climatic Displacement.
 #'
 #' @examples
 #' sim <- simulate_climniche(n = 200, p = 6, seed = 4)

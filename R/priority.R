@@ -42,20 +42,19 @@
 #'
 #' When current reference weights are constant, the default second criterion
 #' does not distinguish cells and ranking is determined by exposure alone.
-#' When the weights vary, the default is a within-reference screening rather
-#' than a comparison with independent ecological evidence. Supply `criterion`
-#' for the latter use.
+#' When the weights vary, the default compares exposure with the current
+#' distribution weights. Supply `criterion` to use another ecological quantity.
 #'
 #' Only one exposure quantity is used at a time. This avoids counting Climatic
 #' Displacement, Niche Distance Shift and Climatic Reconfiguration as
 #' independent objectives even though their values satisfy the fitted
 #' geometric identity.
-#' When the second criterion represents ecological value, maximising a
-#' positive Niche Distance Shift identifies cells where high ecological value
-#' coincides with movement away from the current niche centre. Minimising
-#' Climatic Displacement identifies cells where high ecological value
-#' coincides with less local climatic change. The two directions answer
-#' different screening questions; neither is a complete conservation ranking.
+#' With current habitat suitability as the second criterion, preferring higher
+#' suitability and larger positive Niche Distance Shift targets potential
+#' exposure hotspots. Preferring higher suitability and lower Climatic
+#' Displacement guides the search for potential climatic refugia. Locations on
+#' the same front can trade a better value of one criterion for a poorer value
+#' of the other.
 #'
 #' `summary()` reports the first-front fraction and the Spearman correlation
 #' between the preference-oriented forms of the two objectives. These describe

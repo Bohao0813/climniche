@@ -123,20 +123,20 @@ climniche_table <- function(x, scope = c("current", "all")) {
     ),
     definition = c(
       paste(
-        "Distance between current and future conditions at the same cell",
-        "under the fitted climatic metric."
+        "Amount of local climatic change, measured as the distance between",
+        "current and future climate under the fitted climatic metric."
       ),
       paste(
-        "Signed change in distance from the current climatic niche",
-        "reference centre."
+        "Signed change in distance from the reference centre:",
+        "negative towards the centre and positive away from it."
       ),
       paste(
-        "Non-radial component of Climatic Displacement not captured by",
-        "Niche Distance Shift."
+        "Part of Climatic Displacement not expressed as a change in distance",
+        "from the reference centre, derived from displacement and distance shift."
       ),
       paste(
-        "Positive excess of future niche distance beyond the empirical",
-        "weighted radial boundary of the current climatic niche reference."
+        "Distance by which future climate exceeds the empirical radial",
+        "boundary; zero at or within the boundary."
       )
     ),
     stringsAsFactors = FALSE
