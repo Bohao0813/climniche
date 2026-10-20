@@ -9,7 +9,8 @@ sf_use_s2(FALSE)
 
 case_run <- Sys.getenv("CLIMNICHE_CASE_RUN", "20260619_zscore_example")
 run_dir <- file.path("output", "mediterranean_anchovy", case_run)
-fit <- readRDS(file.path(run_dir, "anchovy_climniche_fit.rds"))
+series <- readRDS(file.path(run_dir, "anchovy_climniche_series.rds"))
+fit <- series$fits[["ssp245_2050"]]
 
 # Restore a live raster template for the saved fit.
 fit$rasters <- list(
@@ -187,7 +188,23 @@ share_plot <- ggplot() +
   map_theme() +
   theme(legend.key.width = grid::unit(18, "mm"))
 
-figure <- variable_plot + share_plot + plot_layout(widths = c(1.15, 1))
+contribution_summary$label <- factor(
+  contribution_summary$label,
+  levels = rev(contribution_summary$label[order(contribution_summary$mean_absolute_share,
+                                               decreasing = TRUE)])
+)
+contribution_bar <- ggplot(contribution_summary,
+                           aes(mean_absolute_share, label, fill = label)) +
+  geom_col(width = 0.65) + scale_fill_manual(values = palette, guide = "none") +
+  scale_x_continuous(labels = function(x) paste0(round(100 * x), "%")) +
+  labs(title = "(c) Distribution-wide climatic contributions",
+       x = "Mean absolute contribution share", y = NULL) +
+  theme_classic(base_size = 8.5, base_family = "Arial") +
+  theme(text = element_text(colour = "black"),
+        axis.text = element_text(colour = "black"),
+        plot.title = element_text(face = "bold"))
+figure <- (variable_plot + share_plot + plot_layout(widths = c(1, 1))) /
+  contribution_bar + plot_layout(heights = c(1, 0.95))
 figure_file <- file.path(
   "vignettes", "figures", "anchovy-climniche-contributions"
 )
@@ -195,13 +212,13 @@ ggsave(
   paste0(figure_file, ".png"),
   figure,
   width = 183 / 25.4,
-  height = 88 / 25.4,
+  height = 132 / 25.4,
   dpi = 300
 )
 ggsave(
   paste0(figure_file, ".pdf"),
   figure,
   width = 183 / 25.4,
-  height = 88 / 25.4,
+  height = 132 / 25.4,
   device = cairo_pdf
 )

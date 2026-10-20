@@ -16,15 +16,16 @@ conditions relative to a species' current climate. `climniche` measures both
 the amount of local change and where that change takes each location.
 
 ```{r concept-figure, echo = FALSE, out.width = "100%"}
-knitr::include_graphics("../man/figures/climniche-concept.png")
+knitr::include_graphics("../man/figures/climniche-concept.jpg")
 ```
 
 **Equal climatic change, different exposure.** (a) The current distribution
 and climate define the reference. (b) Identical displacements leave site A
 equally distant from the average climate but move site B beyond the boundary.
-(c) Metric responses vary with starting climate. (d) The gold area represents
-the weighted fraction beyond the boundary; the gold bracket shows the
-exceedance distance at site B. This is a conceptual example.
+Dashed segments show current and future distances. (c) Metric responses vary
+along the horizontal transect while displacement remains fixed. (d) The gold
+area represents the weighted fraction beyond the boundary; the gold bracket
+shows the exceedance distance at site B. This is a conceptual example.
 
 ## Define the current climatic reference
 

@@ -148,7 +148,21 @@ metric_maps <- plot_climniche_maps(
   study_region = mediterranean_boundary,
   degree_labels = "hemisphere",
   legend_title = FALSE,
-  legend_position = "bottom"
+  legend_position = "bottom",
+  metric_options = list(
+    niche_distance_change = list(
+      symmetric = FALSE,
+      limits = c(-1, 4),
+      breaks = -1:4,
+      colours = c("#2166ac", "#f7f7f7", "#b2182b")
+    ),
+    niche_boundary_exceedance = list(
+      colour_transform = "log1p",
+      colours = c("#bdbdbd", "#fff0cb", "#e5ad46", "#9b4d22"),
+      colour_values = c(0, 0.00001, 0.1, 1),
+      breaks = c(0, 0.5, 2, 5, 10)
+    )
+  )
 )
 
 metric_maps
@@ -158,26 +172,24 @@ metric_maps
 knitr::include_graphics("figures/anchovy-mediterranean-maps.png")
 ```
 
+Blue and red in panel (b) indicate movement towards and away from the current
+reference centre. Their gradients span -1 to 0 and 0 to 4; values above 4 use
+the darkest red. In panel (d), grey denotes zero exceedance. The colour scale
+uses log(1 + E), with labels in the original distance units.
+
 ## Summary figure
 
 Panel (a) compares Climatic Displacement with Niche Distance Shift. Locations
 with similar amounts of change can move different distances towards or away
 from the average climate. Panel (b) compares Climatic Reconfiguration with
-Niche Boundary Exceedance. Panel (c) gives each variable's weighted mean
-absolute share of the change in squared niche distance, rather than SDM
-variable importance. Panel (d) shows the weighted metric distributions.
+Niche Boundary Exceedance. Panel (c) shows the suitability-weighted
+distributions of all four metrics.
 
 ```{r summary-figure-code, eval = FALSE}
-variable_labels <- setNames(
-  variable_table[["label"]],
-  variable_table[["variable"]]
-)
-
 summary_figure <- plot_climniche_summary_figure(
   spatial_fit,
   scope = "current",
-  top_variables = 6,
-  variable_labels = variable_labels,
+  plane_bins = 45,
   title = NULL
 )
 
@@ -191,7 +203,7 @@ knitr::include_graphics("figures/anchovy-climniche-summary.png")
 The [exposure through time example](climniche-through-time.html) applies the
 same fixed current niche reference to four SSP2-4.5 projections. The
 [spatial climatic contribution example](climniche-contributions.html) maps the
-cell-level pattern summarized in panel (c).
+variables accounting for changes in squared distance from the reference centre.
 
 ## Data sources
 

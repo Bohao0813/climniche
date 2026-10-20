@@ -72,15 +72,40 @@ variable_labels <- c(
   sea_water_speed_mean = "Mean current speed",
   sea_water_speed_range = "Current speed range"
 )
+variable_colours <- c(
+  temperature_mean = "#0072B2", temperature_range = "#D55E00",
+  salinity_range = "#009E73", ph_mean = "#CC79A7",
+  sea_water_speed_mean = "#56B4E9", sea_water_speed_range = "#6A3D9A"
+)
 
-plot_climniche_dominant_contribution(
+contribution_maps <- plot_climniche_dominant_contribution(
   contribution,
   type = "both",
   variable_labels = variable_labels,
+  colours = unname(variable_colours[contribution[["variables"]]]),
   legend_variables = names(variable_labels),
   study_region = mediterranean_boundary,
   degree_labels = "hemisphere"
 )
+
+# Compare the mean absolute contribution shares across the current distribution.
+contribution_summary <- summary(contribution)
+contribution_summary[["label"]] <- variable_labels[contribution_summary[["variable"]]]
+contribution_bar <- ggplot2::ggplot(
+  contribution_summary,
+  ggplot2::aes(x = mean_absolute_share, y = reorder(label, mean_absolute_share),
+               fill = variable)
+) +
+  ggplot2::geom_col() +
+  ggplot2::scale_fill_manual(values = variable_colours, guide = "none") +
+  ggplot2::scale_x_continuous(labels = function(x) paste0(round(100 * x), "%")) +
+  ggplot2::labs(
+    title = "(c) Distribution-wide climatic contributions",
+    x = "Mean absolute contribution share", y = NULL
+  ) +
+  ggplot2::theme_classic()
+
+contribution_maps / contribution_bar + patchwork::plot_layout(heights = c(1, 0.95))
 ```
 
 ```{r contribution-figure-output, echo = FALSE, out.width = "100%"}
@@ -90,7 +115,9 @@ knitr::include_graphics("figures/anchovy-climniche-contributions.png")
 Panel (a) maps the variable with the largest absolute contribution and retains
 all six fitted climate variables in its legend.
 Panel (b) maps the dominant variable's share of the total absolute contribution
-at the same cell. Mean pH has the largest absolute term in most cells with
+at the same cell. Panel (c) shows the suitability-weighted mean of each
+variable's absolute share, calculated at each location before averaging.
+Mean pH has the largest absolute term in most cells with
 positive anchovy reference weight. Temperature range and salinity range have
 the largest term in smaller, geographically distinct areas.
 

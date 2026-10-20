@@ -294,6 +294,9 @@ climniche_summary_figure_data <- function(x, scope = c("current", "all"),
 #' @param top_variables Number of variables to show.
 #' @param variable_labels Optional named vector replacing variable labels.
 #' @param title Optional overall title when `patchwork` is installed.
+#' @param include_contributions If TRUE, add the variable-contribution panel
+#'   and use the four-panel layout. The default groups the two joint metric
+#'   plots with their four metric distributions.
 #'
 #' @return A patchwork object when `patchwork` is installed, otherwise a named
 #'   list of ggplot objects.
@@ -304,8 +307,13 @@ plot_climniche_summary_figure <- function(x, scope = c("current", "all"),
                                           boundary_probs = seq(0.50, 0.99, 0.01),
                                           top_variables = 6L,
                                           variable_labels = NULL,
-                                          title = NULL) {
+                                          title = NULL,
+                                          include_contributions = FALSE) {
   .need_ggplot2()
+  if (!is.logical(include_contributions) || length(include_contributions) != 1L ||
+      is.na(include_contributions)) {
+    stop("include_contributions must be TRUE or FALSE.", call. = FALSE)
+  }
   if (!inherits(x, "climniche_summary_figure_data")) {
     x <- climniche_summary_figure_data(
       x,
@@ -326,7 +334,7 @@ plot_climniche_summary_figure <- function(x, scope = c("current", "all"),
     )] <- unname(variable_labels[idx[replace]])
   }
 
-  base_size <- 7.0
+  base_size <- 7.5
   tile_width <- if (nrow(x$plane_bins)) x$plane_bins$x_width[1] else 1
   tile_height <- if (nrow(x$plane_bins)) x$plane_bins$y_height[1] else 1
   p_plane <- ggplot2::ggplot(
@@ -343,20 +351,23 @@ plot_climniche_summary_figure <- function(x, scope = c("current", "all"),
       name = "Weight"
     ) +
     ggplot2::labs(
-      title = "(a) Climatic Displacement vs Niche Distance Shift",
+      title = "(a) Amount and distance shift",
       x = "Climatic Displacement",
       y = "Niche Distance Shift"
     ) +
     .climniche_theme(base_size = base_size) +
     ggplot2::theme(
-      legend.position = "right",
-      legend.direction = "vertical"
+      plot.title.position = "panel",
+      plot.title = ggplot2::element_text(size = 8.5, margin = ggplot2::margin(b = 5)),
+      axis.text = ggplot2::element_text(size = 6.5, colour = "black"),
+      legend.position = "bottom",
+      legend.direction = "horizontal"
     ) +
     ggplot2::guides(
       fill = ggplot2::guide_colourbar(
         title.position = "top",
-        barwidth = grid::unit(2.8, "mm"),
-        barheight = grid::unit(23, "mm")
+        barwidth = grid::unit(30, "mm"),
+        barheight = grid::unit(2.3, "mm")
       )
     )
 
@@ -385,20 +396,23 @@ plot_climniche_summary_figure <- function(x, scope = c("current", "all"),
       name = "Weight"
     ) +
     ggplot2::labs(
-      title = "(b) Climatic Reconfiguration vs Niche Boundary Exceedance",
+      title = "(b) Reconfiguration and exceedance",
       x = "Climatic Reconfiguration",
       y = "Niche Boundary Exceedance"
     ) +
     .climniche_theme(base_size = base_size) +
     ggplot2::theme(
-      legend.position = "right",
-      legend.direction = "vertical"
+      plot.title.position = "panel",
+      plot.title = ggplot2::element_text(size = 8.5, margin = ggplot2::margin(b = 5)),
+      axis.text = ggplot2::element_text(size = 6.5, colour = "black"),
+      legend.position = "bottom",
+      legend.direction = "horizontal"
     ) +
     ggplot2::guides(
       fill = ggplot2::guide_colourbar(
         title.position = "top",
-        barwidth = grid::unit(2.8, "mm"),
-        barheight = grid::unit(23, "mm")
+        barwidth = grid::unit(30, "mm"),
+        barheight = grid::unit(2.3, "mm")
       )
     )
 
@@ -466,25 +480,41 @@ plot_climniche_summary_figure <- function(x, scope = c("current", "all"),
       ggplot2::aes(xintercept = xintercept),
       linewidth = 0.22, linetype = 2, colour = "grey45"
     ) +
-    ggplot2::facet_wrap(~metric, scales = "free", nrow = 2) +
+    ggplot2::facet_wrap(~metric, scales = "free",
+                         nrow = if (include_contributions) 2 else 1) +
     ggplot2::scale_y_continuous(
       labels = function(z) paste0(round(100 * z), "%")
     ) +
     ggplot2::labs(
-    title = "(d) Quantity distributions",
+      title = if (include_contributions) "(d) Metric distributions" else
+        "(c) Weighted metric distributions",
       x = NULL,
       y = "Weighted percentage"
     ) +
     .climniche_theme(base_size = base_size) +
-    ggplot2::theme(legend.position = "none")
+    ggplot2::theme(
+      plot.title.position = "panel",
+      plot.title = ggplot2::element_text(size = 8.5, margin = ggplot2::margin(b = 5)),
+      axis.text = ggplot2::element_text(size = 6.5, colour = "black"),
+      legend.position = "none"
+    )
 
   plots <- list(
     exposure = p_plane,
     reconfiguration = p_reconfiguration,
-    variables = p_vars,
     metrics = p_metrics
   )
+  if (include_contributions) {
+    plots <- plots[c("exposure", "reconfiguration")]
+    plots$variables <- p_vars
+    plots$metrics <- p_metrics
+  }
   if (requireNamespace("patchwork", quietly = TRUE)) {
+    if (!include_contributions) {
+      return(patchwork::wrap_plots(p_plane, p_reconfiguration, p_metrics,
+                                    design = "AB\nCC", heights = c(1.35, 0.75)) +
+               patchwork::plot_annotation(title = title))
+    }
     p_vars_layout <- p_vars
     if ("free" %in% getNamespaceExports("patchwork")) {
       free_args <- names(formals(patchwork::free))

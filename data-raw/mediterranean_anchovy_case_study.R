@@ -927,13 +927,14 @@ p_amount <- base_map() +
   labs(title = "(a) Climatic Displacement") +
   theme_map(show_x = FALSE, show_y = TRUE)
 
-distance_limits <- range(distance_df$value, na.rm = TRUE)
+distance_limits <- c(-1, 4)
 p_distance <- base_map() +
   geom_tile(data = distance_df, aes(x = x, y = y, fill = value),
             width = cell_width, height = cell_height, alpha = 0.95) +
   geography_layers() +
   scale_fill_gradientn(
-    colours = c("#fff7f3", "#fdd0c7", "#f1695b", "#a33430"),
+    colours = c("#2166ac", "#f7f7f7", "#b2182b"),
+    values = c(0, 0.2, 1), breaks = -1:4,
     limits = distance_limits, oob = scales::squish,
     name = NULL
   ) +
@@ -959,7 +960,9 @@ p_exceed <- base_map() +
             width = cell_width, height = cell_height, alpha = 0.95) +
   geography_layers() +
   scale_fill_gradientn(
-    colours = c("white", "#f3dfb8", "#d9942f", "#8a3f20"),
+    colours = c("#bdbdbd", "#fff0cb", "#e5ad46", "#9b4d22"),
+    values = c(0, 0.00001, 0.1, 1), trans = "log1p",
+    breaks = c(0, 0.5, 2, 5, 10),
     limits = c(0, max(exceed_df$value, na.rm = TRUE)),
     name = NULL
   ) +
@@ -1003,7 +1006,7 @@ save_plot(fig_main,
           width_mm = 183, height_mm = 102)
 save_plot(fig_report,
           file.path(out_dir, "figure_anchovy_mediterranean_climniche_summary"),
-          width_mm = 183, height_mm = 128)
+          width_mm = 183, height_mm = 145)
 
 cat("\nOutput directory:", normalizePath(out_dir, winslash = "/"), "\n")
 cat("Clean OBIS records inside Mediterranean:", nrow(occ), "\n")

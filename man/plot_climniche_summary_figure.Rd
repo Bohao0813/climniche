@@ -13,7 +13,8 @@ plot_climniche_summary_figure(
   boundary_probs = seq(0.5, 0.99, 0.01),
   top_variables = 6L,
   variable_labels = NULL,
-  title = NULL
+  title = NULL,
+  include_contributions = FALSE
 )
 }
 \arguments{
@@ -38,6 +39,10 @@ data.}
 \item{variable_labels}{Optional named vector replacing variable labels.}
 
 \item{title}{Optional overall title when \code{patchwork} is installed.}
+
+\item{include_contributions}{If TRUE, add the variable-contribution panel
+and use the four-panel layout. The default groups the two joint metric
+plots with their four metric distributions.}
 }
 \value{
 A patchwork object when \code{patchwork} is installed, otherwise a named

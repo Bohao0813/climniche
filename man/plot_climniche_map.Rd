@@ -26,7 +26,9 @@ plot_climniche_map(
   study_region = NULL,
   region_colour = "black",
   region_linewidth = 0.35,
-  region_linetype = 1
+  region_linetype = 1,
+  colour_values = NULL,
+  colour_transform = "identity"
 )
 }
 \arguments{
@@ -69,7 +71,8 @@ are \code{"right"}, \code{"bottom"}, and \code{"none"}.}
 
 \item{show_legend}{If FALSE, suppress the colour legend.}
 
-\item{symmetric}{If TRUE, use limits symmetric around \code{midpoint}.}
+\item{symmetric}{If TRUE, use limits symmetric around \code{midpoint}. If FALSE,
+the negative and positive colour gradients span their respective limits.}
 
 \item{extent}{Optional \code{c(xmin, xmax, ymin, ymax)} plotting extent.}
 
@@ -82,6 +85,13 @@ uses the default ggplot labels.}
 
 \item{region_colour, region_linewidth, region_linetype}{Appearance of the
 optional study-region boundary.}
+
+\item{colour_values}{Optional positions between zero and one for the colours
+on the transformed scale.}
+
+\item{colour_transform}{Colour transformation passed to ggplot2. The default
+is \code{"identity"}; \code{"log1p"} can be used for non-negative quantities. Legend
+labels remain in the original units.}
 }
 \value{
 A ggplot object.

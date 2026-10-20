@@ -8,6 +8,11 @@ contributions. `mediterranean_anchovy_time_series.R` evaluates SSP2-4.5 at
 2030, 2050, 2070 and 2090 against one fixed current niche reference. Run the
 scripts from the package root.
 
+Run the main case study before the time-series script. Then run
+`mediterranean_anchovy_figures.R` to redraw the maps, summary and climatic
+contributions from the saved 2050 projection, using the same reference as the
+temporal example. This step does not refit the SDM or download climate layers.
+
 The main case-study script downloads OBIS occurrence records and Bio-ORACLE v3
 environmental layers. The time-series script reuses its fitted suitability
 surface. `mediterranean_iho_mrgid1905.geojson` is the IHO Mediterranean Sea
@@ -37,11 +42,5 @@ downstream contribution, screening and time-series scripts.
 
 ## Conceptual figure
 
-`vignettes/figures/climniche-concept.pdf` is the edited source for Figure 1.
-The README and method vignette use its 600 dpi PNG export at
-`man/figures/climniche-concept.png`. To refresh the export from the package
-root with Poppler:
-
-```sh
-pdftoppm -singlefile -r 600 -png vignettes/figures/climniche-concept.pdf man/figures/climniche-concept
-```
+The README and method vignette use the author-edited Figure 1 at
+`man/figures/climniche-concept.jpg`.

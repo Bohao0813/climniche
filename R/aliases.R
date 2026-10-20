@@ -334,7 +334,8 @@ fit_climniche_terra <- function(current, future, occupied = NULL,
 #' @param legend_position Position passed to the ggplot theme. Common values
 #'   are `"right"`, `"bottom"`, and `"none"`.
 #' @param show_legend If FALSE, suppress the colour legend.
-#' @param symmetric If TRUE, use limits symmetric around `midpoint`.
+#' @param symmetric If TRUE, use limits symmetric around `midpoint`. If FALSE,
+#'   the negative and positive colour gradients span their respective limits.
 #' @param extent Optional `c(xmin, xmax, ymin, ymax)` plotting extent.
 #' @param degree_labels `"auto"` uses hemisphere degree labels for
 #'   longitude-latitude rasters, `"hemisphere"` always uses them, and `"none"`
@@ -343,6 +344,11 @@ fit_climniche_terra <- function(current, future, occupied = NULL,
 #'   `sfc`, `Spatial`, `SpatVector`, or data frame with `x` and `y` columns.
 #' @param region_colour,region_linewidth,region_linetype Appearance of the
 #'   optional study-region boundary.
+#' @param colour_values Optional positions between zero and one for the colours
+#'   on the transformed scale.
+#' @param colour_transform Colour transformation passed to ggplot2. The default
+#'   is `"identity"`; `"log1p"` can be used for non-negative quantities. Legend
+#'   labels remain in the original units.
 #'
 #' @return A ggplot object.
 #' @export
@@ -371,7 +377,9 @@ plot_climniche_map <- function(x,
                                study_region = NULL,
                                region_colour = "black",
                                region_linewidth = 0.35,
-                               region_linetype = 1) {
+                               region_linetype = 1,
+                               colour_values = NULL,
+                               colour_transform = "identity") {
   metric <- match.arg(metric)
   .plot_climniche_map(x = x, metric = metric, occupied = occupied,
                       occupied_only = occupied_only,
@@ -390,7 +398,9 @@ plot_climniche_map <- function(x,
                       study_region = study_region,
                       region_colour = region_colour,
                       region_linewidth = region_linewidth,
-                      region_linetype = region_linetype)
+                      region_linetype = region_linetype,
+                      colour_values = colour_values,
+                      colour_transform = colour_transform)
 }
 
 #' Plot the climniche exposure plane

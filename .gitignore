@@ -1,6 +1,7 @@
 .Rproj.user
 .Rhistory
 .RData
+Rplots.pdf
 .playwright-cli/
 .Rcheck/
 *.Rcheck/

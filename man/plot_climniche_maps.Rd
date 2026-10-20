@@ -10,6 +10,7 @@ plot_climniche_maps(
     "climate_reconfiguration", "niche_boundary_exceedance"),
   ncol = 2L,
   legend_title = FALSE,
+  metric_options = NULL,
   ...
 )
 }
@@ -22,6 +23,10 @@ plot_climniche_maps(
 
 \item{legend_title}{Shared legend title. The default suppresses repeated
 quantity names because each panel is titled.}
+
+\item{metric_options}{Named list of per-metric options passed to
+\code{\link[=plot_climniche_map]{plot_climniche_map()}}. Entries use metric field names and override
+shared options in \code{...}.}
 
 \item{...}{Map options passed to \code{plot_climniche_map()}. Commonly used
 arguments are \code{occupied}, \code{occupied_only}, \code{occupied_threshold}, \code{extent},

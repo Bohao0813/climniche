@@ -353,6 +353,7 @@
 #' @param show_legend If FALSE, suppress the colour legend.
 #' @param symmetric If TRUE, use limits symmetric around `midpoint`. The
 #'   default applies this to Niche Distance Shift and change alignment.
+#'   If FALSE, each side of the midpoint uses its full colour gradient.
 #' @param extent Optional `c(xmin, xmax, ymin, ymax)` plotting extent.
 #' @param degree_labels Use hemisphere degree labels automatically for
 #'   longitude-latitude rasters, always, or never.
@@ -360,6 +361,10 @@
 #'   `sfc`, `Spatial`, `SpatVector`, or data frame with `x` and `y` columns.
 #' @param region_colour,region_linewidth,region_linetype Appearance of the
 #'   optional study-region boundary.
+#' @param colour_values Optional positions between zero and one for the colours
+#'   on the transformed scale.
+#' @param colour_transform Colour transformation passed to ggplot2, such as
+#'   `"identity"` or `"log1p"`. Legend labels remain in the original units.
 #'
 #' @return A ggplot object.
 #' @noRd
@@ -388,7 +393,9 @@
                                 study_region = NULL,
                                 region_colour = "black",
                                 region_linewidth = 0.35,
-                                region_linetype = 1) {
+                                region_linetype = 1,
+                                colour_values = NULL,
+                                colour_transform = "identity") {
   .need_ggplot2()
   metric <- match.arg(metric)
   metric_key <- .metric_key(metric)
@@ -442,6 +449,9 @@
       radius <- max(abs(dat$value - midpoint), na.rm = TRUE)
       if (!is.finite(radius) || radius <= 0) radius <- 1
       limits <- midpoint + c(-radius, radius)
+    } else if (metric_key %in% c("niche_distance_change", "change_alignment")) {
+      limits <- range(c(midpoint, dat$value), na.rm = TRUE)
+      if (diff(limits) <= 0) limits <- midpoint + c(-1, 1)
     } else if (metric_key %in% c("climate_change_amount",
                                  "climate_reconfiguration",
                                  "niche_boundary_exceedance")) {
@@ -449,6 +459,10 @@
       if (!is.finite(upper) || upper <= 0) upper <- 1
       limits <- c(0, upper)
     }
+  }
+  if (!is.numeric(limits) || length(limits) != 2L ||
+      any(!is.finite(limits)) || limits[1] >= limits[2]) {
+    stop("limits must contain two increasing finite values.", call. = FALSE)
   }
   scale_breaks <- if (is.null(breaks)) ggplot2::waiver() else breaks
 
@@ -464,16 +478,31 @@
       legend.position = if (isTRUE(show_legend)) legend_position else "none"
     )
 
-  if (metric_key %in% c("niche_distance_change", "change_alignment")) {
+  signed <- metric_key %in% c("niche_distance_change", "change_alignment")
+  if (signed && isTRUE(symmetric) && is.null(colour_values)) {
     p <- p + ggplot2::scale_fill_gradient2(
       low = colours[1], mid = colours[2], high = colours[3],
       midpoint = midpoint, limits = limits, breaks = scale_breaks,
+      trans = colour_transform,
       na.value = NA,
       oob = .squish_values
     )
   } else {
+    if (signed && is.null(colour_values)) {
+      if (limits[1] >= midpoint) {
+        colours <- colours[2:3]
+      } else if (limits[2] <= midpoint) {
+        colours <- colours[1:2]
+      } else {
+        scale <- ggplot2::scale_fill_gradientn(colours = colours,
+                                              trans = colour_transform)
+        anchors <- scale$trans$transform(c(limits[1], midpoint, limits[2]))
+        colour_values <- (anchors - anchors[1]) / (anchors[3] - anchors[1])
+      }
+    }
     p <- p + ggplot2::scale_fill_gradientn(
-      colours = colours, limits = limits, breaks = scale_breaks,
+      colours = colours, values = colour_values,
+      limits = limits, breaks = scale_breaks, trans = colour_transform,
       na.value = NA,
       oob = .squish_values
     )
@@ -620,6 +649,9 @@
 #' @param ncol Number of map columns when patchwork is available.
 #' @param legend_title Shared legend title. The default suppresses repeated
 #'   quantity names because each panel is titled.
+#' @param metric_options Named list of per-metric options passed to
+#'   [plot_climniche_map()]. Entries use metric field names and override
+#'   shared options in `...`.
 #' @param ... Map options passed to `plot_climniche_map()`. Commonly used
 #'   arguments are `occupied`, `occupied_only`, `occupied_threshold`, `extent`,
 #'   `degree_labels`, `study_region`, `legend_position`, `limits`, `breaks`,
@@ -634,6 +666,7 @@ plot_climniche_maps <- function(
                 "climate_reconfiguration", "niche_boundary_exceedance"),
     ncol = 2L,
     legend_title = FALSE,
+    metric_options = NULL,
     ...) {
   titles <- c(
     climate_change_amount = "Climatic Displacement",
@@ -650,23 +683,40 @@ plot_climniche_maps <- function(
   if (ncol != floor(ncol) || ncol < 1) {
     stop("ncol must be a positive integer.", call. = FALSE)
   }
+  if (!is.null(metric_options)) {
+    if (!is.list(metric_options) || is.null(names(metric_options)) ||
+        any(!nzchar(names(metric_options))) ||
+        !all(vapply(metric_options, is.list, logical(1)))) {
+      stop("metric_options must be a named list of map-option lists.", call. = FALSE)
+    }
+    names(metric_options) <- vapply(names(metric_options), .metric_key, character(1))
+    if (anyDuplicated(names(metric_options)) ||
+        any(!names(metric_options) %in% names(titles))) {
+      stop("metric_options must use unique reported quantity field names.", call. = FALSE)
+    }
+    if (any(vapply(metric_options, function(options) {
+      is.null(names(options)) && length(options) > 0L ||
+        any(!nzchar(names(options))) || any(names(options) %in% c("x", "metric"))
+    }, logical(1)))) {
+      stop("Per-metric options must be named and cannot replace x or metric.", call. = FALSE)
+    }
+  }
+  common_options <- list(...)
   plots <- lapply(metrics, function(metric) {
-    plot_climniche_map(
-      x,
-      metric = metric,
-      title = unname(titles[metric]),
-      legend_title = legend_title,
-      ...
-    )
+    panel_title <- paste0("(", letters[match(metric, metrics)], ") ", titles[[metric]])
+    options <- utils::modifyList(list(
+      x = x, metric = metric, title = panel_title,
+      legend_title = legend_title
+    ), common_options, keep.null = TRUE)
+    options <- utils::modifyList(options, metric_options[[metric]] %||% list(),
+                                 keep.null = TRUE)
+    do.call(plot_climniche_map, options)
   })
   names(plots) <- metrics
   if (!requireNamespace("patchwork", quietly = TRUE)) {
     return(plots)
   }
-  patchwork::wrap_plots(plots, ncol = as.integer(ncol)) +
-    patchwork::plot_annotation(
-      tag_levels = "a", tag_prefix = "(", tag_suffix = ")"
-    )
+  patchwork::wrap_plots(plots, ncol = as.integer(ncol))
 }
 
 #' Plot mean climatic variable contribution

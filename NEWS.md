@@ -1,3 +1,15 @@
+# climniche 0.3.9
+
+* Corrected asymmetric signed map scales so that zero retains its neutral
+  colour and both negative and positive gradients use the requested limits.
+* Added per-metric map options for colour limits, breaks and transformations.
+  Values outside colour limits retain their cells and use the endpoint colours.
+* Grouped joint metric plots with their weighted distributions in the summary
+  figure. Variable contributions can be included with `include_contributions`.
+* Updated the conceptual figure and Mediterranean examples to match the
+  revised interpretation of location weights, climatic contributions and
+  boundary exceedance.
+
 # climniche 0.3.8
 
 ## Documentation

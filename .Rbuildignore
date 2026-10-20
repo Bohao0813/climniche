@@ -12,6 +12,7 @@
 ^doc$
 ^.*\.Rhistory$
 ^.*\.RData$
+^Rplots[.]pdf$
 ^.*\.Rcheck$
 ^.*\.tar\.gz$
 ^climniche-Ex\.R$

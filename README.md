@@ -16,7 +16,7 @@ climatic range.
 
 Website: <https://bohao0813.github.io/climniche/>
 
-[![Equal climatic change, different exposure: the climatic reference, two sites, metric responses and boundary exceedance](man/figures/climniche-concept.png)](https://raw.githubusercontent.com/Bohao0813/climniche/main/man/figures/climniche-concept.png)
+[![Equal climatic change, different exposure: the climatic reference, two sites, metric responses and boundary exceedance](man/figures/climniche-concept.jpg)](https://raw.githubusercontent.com/Bohao0813/climniche/main/man/figures/climniche-concept.jpg)
 
 *Equal climatic change, different exposure. A conceptual example calculated
 with climniche; [calculation and interpretation](https://bohao0813.github.io/climniche/articles/climniche-method.html).*
