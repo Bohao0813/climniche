@@ -91,7 +91,8 @@ for (index in 1:2) {
   contribution_maps[[index]] <- geographic_context(contribution_maps[[index]]) +
     labs(fill = NULL)
 }
-contribution_maps[[1]] <- contribution_maps[[1]] +
+contribution_maps[[2]] <- contribution_maps[[2]] + labs(title = "(c) Dominance share")
+contribution_maps[[1]] <- contribution_maps[[1]] + labs(title = "(b) Dominant climatic contribution") +
   guides(fill = guide_legend(ncol = 2, byrow = TRUE)) +
   theme(legend.key.height = unit(2.5, "mm"), legend.key.width = unit(3.5, "mm"))
 contribution_maps <- wrap_plots(contribution_maps[[1]], contribution_maps[[2]],
@@ -105,14 +106,14 @@ contribution_summary$label <- factor(contribution_summary$label,
 contribution_bar <- ggplot(contribution_summary, aes(mean_absolute_share, label, fill = variable)) +
   geom_col(width = 0.65) + scale_fill_manual(values = variable_colours, guide = "none") +
   scale_x_continuous(labels = function(x) paste0(round(100 * x), "%")) +
-  labs(title = "(c) Distribution-wide climatic contributions",
+  labs(title = "(a) Distribution-wide climatic contributions",
        x = "Mean absolute contribution share", y = NULL) +
   theme_classic(base_size = 7.5, base_family = "Arial") +
   theme(text = element_text(colour = "black"),
         axis.text = element_text(colour = "black"),
         plot.title = element_text(face = "bold", size = 8.5))
-contribution_figure <- contribution_maps / contribution_bar +
-  plot_layout(heights = c(1, 0.95))
+contribution_figure <- contribution_bar / contribution_maps +
+  plot_layout(heights = c(0.9, 1.05))
 
 save_figure <- function(plot, name, height) {
   file <- file.path("vignettes", "figures", name)
@@ -124,6 +125,20 @@ save_figure <- function(plot, name, height) {
 save_figure(maps, "anchovy-mediterranean-maps", 132)
 save_figure(summary_figure, "anchovy-climniche-summary", 145)
 save_figure(contribution_figure, "anchovy-climniche-contributions", 132)
+case_dir <- file.path("inst", "extdata", "mediterranean_anchovy")
+write_case <- function(x, suffix) {
+  write.csv(x, file.path(case_dir, paste0("anchovy_climniche_", suffix, ".csv")),
+            row.names = FALSE)
+}
+report <- climniche_report(fit, species = "European anchovy", scope = "current")
+write_case(climniche_summary(fit, scope = "current"), "metric_summary")
+write_case(report$descriptor_summary, "descriptor_proportions")
+write_case(report$top_variables, "variable_contributions")
+settings <- read.csv(file.path(run_dir, "anchovy_climniche_fit_settings.csv"))
+for (name in names(fit$descriptor_settings)) {
+  settings$value[settings$setting == name] <- as.character(fit$descriptor_settings[[name]])
+}
+write_case(settings, "fit_settings")
 write.csv(contribution_summary[, c("variable", "label", "mean_absolute_share",
                                    "mean_signed_contribution", "positive_contribution_fraction",
                                    "dominant_weight_fraction", "mean_dominant_share")],

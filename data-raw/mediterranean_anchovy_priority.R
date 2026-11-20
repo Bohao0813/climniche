@@ -8,7 +8,8 @@ sf::sf_use_s2(FALSE)
 
 case_run <- Sys.getenv("CLIMNICHE_CASE_RUN", "20260619_zscore_example")
 run_dir <- file.path("output", "mediterranean_anchovy", case_run)
-fit <- readRDS(file.path(run_dir, "anchovy_climniche_fit.rds"))
+series <- readRDS(file.path(run_dir, "anchovy_climniche_series.rds"))
+fit <- series$fits[["ssp245_2050"]]
 
 # Replace the saved terra pointer with the map template on disk.
 fit$rasters <- list(
@@ -74,149 +75,46 @@ med_boundary <- st_transform(med_boundary, 4326)
 med_boundary <- st_make_valid(med_boundary)
 med_boundary <- st_as_sf(st_union(med_boundary))
 med_bbox <- st_bbox(med_boundary)
+med_bbox["ymin"] <- med_bbox["ymin"] - 0.75
 
 world <- rnaturalearth::ne_countries(scale = "medium", returnclass = "sf")
 world <- st_transform(world, 4326)
 world <- suppressWarnings(st_crop(world, med_bbox))
 
-positive_shift_colours <- c(
-  "#f6f2e8", "#f2ce85", "#e49a48", "#c75b4d", "#7d2431"
-)
-low_displacement_colours <- c(
-  "#f2f5f4", "#c9dfda", "#82b8ae", "#3a8078", "#104a46"
-)
-
-degree_label <- function(x, positive, negative) {
-  value <- format(abs(x), trim = TRUE, scientific = FALSE)
-  hemisphere <- ifelse(x < 0, negative, ifelse(x > 0, positive, ""))
-  paste0(value, "\u00b0", hemisphere)
+priority_row <- function(priority, plane_title, map_title) {
+  plane <- plot_climniche_priority(priority, type = "plane",
+                                   max_points = sum(priority$table$included)) +
+    labs(title = plane_title, subtitle = NULL) +
+    theme(legend.position = "none",
+          aspect.ratio = unname((med_bbox["ymax"] - med_bbox["ymin"]) /
+            (med_bbox["xmax"] - med_bbox["xmin"]) /
+            cos(mean(med_bbox[c("ymin", "ymax")]) * pi / 180)))
+  map <- plot_climniche_priority(priority, type = "map", study_region = med_boundary,
+                                 front_group_km = 60, front_count_breaks = c(3, 7, 14),
+                                 degree_labels = "hemisphere") +
+    coord_sf(xlim = med_bbox[c("xmin", "xmax")], ylim = med_bbox[c("ymin", "ymax")],
+             crs = st_crs(4326), default_crs = st_crs(4326), expand = FALSE) +
+    labs(title = map_title, x = NULL, y = NULL) +
+    guides(fill = guide_colourbar(order = 1, title.position = "top",
+                                  barwidth = grid::unit(27, "mm"), barheight = grid::unit(2.3, "mm"))) +
+    theme(legend.key.width = grid::unit(3, "mm"), legend.spacing.x = grid::unit(2, "mm"),
+          legend.box = "horizontal")
+  # Draw the land behind the ranked locations and their symbols.
+  background <- ggplot() + geom_sf(data = world, fill = "#eeeeee", colour = NA,
+                                    inherit.aes = FALSE)
+  map$layers <- c(background$layers, map$layers)
+  list(plane, map)
 }
-
-priority_map <- function(x, colours, title) {
-  raster <- x$rasters$pareto_depth_score
-  map_data <- as.data.frame(raster, xy = TRUE, na.rm = TRUE)
-  names(map_data)[3] <- "pareto_depth_score"
-  cell_size <- res(raster)
-
-  ggplot() +
-    geom_tile(
-      data = map_data,
-      aes(x = x, y = y, fill = pareto_depth_score),
-      width = cell_size[1],
-      height = cell_size[2]
-    ) +
-    geom_sf(data = world, fill = "#eeeeee", colour = NA) +
-    geom_sf(
-      data = med_boundary,
-      fill = NA,
-      colour = "black",
-      linewidth = 0.22
-    ) +
-    scale_fill_gradientn(
-      colours = colours,
-      limits = c(0, 1),
-      name = "Pareto depth score"
-    ) +
-    scale_x_continuous(
-      breaks = c(-5, 10, 25),
-      labels = function(x) degree_label(x, "E", "W")
-    ) +
-    scale_y_continuous(
-      breaks = c(30, 35, 40, 45),
-      labels = function(x) degree_label(x, "N", "S")
-    ) +
-    coord_sf(
-      xlim = c(med_bbox[["xmin"]], med_bbox[["xmax"]]),
-      ylim = c(med_bbox[["ymin"]], med_bbox[["ymax"]]),
-      crs = st_crs(4326),
-      default_crs = st_crs(4326),
-      expand = FALSE
-    ) +
-    labs(title = title, x = NULL, y = NULL) +
-    theme_classic(base_size = 8.5, base_family = "Arial") +
-    theme(
-      text = element_text(colour = "black"),
-      plot.title = element_text(face = "bold", colour = "black"),
-      axis.text = element_text(colour = "black"),
-      axis.line = element_line(linewidth = 0.25, colour = "black"),
-      axis.ticks = element_line(linewidth = 0.25, colour = "black"),
-      panel.grid.major = element_line(linewidth = 0.12, colour = "#e2e2e2"),
-      legend.position = "bottom",
-      legend.direction = "horizontal",
-      legend.title = element_text(colour = "black"),
-      legend.text = element_text(colour = "black"),
-      legend.key.width = grid::unit(10, "mm")
-    )
-}
-
-positive_shift_plane <- plot_climniche_priority(
-  positive_shift,
-  type = "plane"
-) +
-  labs(
-    title = "(a) Positive Niche Distance Shift: decision plane",
-    subtitle = "Higher suitability\nLarger positive Niche Distance Shift"
-  ) +
-  theme(legend.position = "none")
-
-positive_shift_map <- priority_map(
-  positive_shift,
-  positive_shift_colours,
-  "(b) Positive Niche Distance Shift: Pareto depth"
-)
-
-low_displacement_plane <- plot_climniche_priority(
-  low_displacement,
-  type = "plane"
-) +
-  labs(
-    title = "(c) Low Climatic Displacement: decision plane",
-    subtitle = "Higher suitability\nSmaller Climatic Displacement"
-  ) +
-  theme(legend.position = "none")
-
-low_displacement_map <- priority_map(
-  low_displacement,
-  low_displacement_colours,
-  "(d) Low Climatic Displacement: Pareto depth"
-)
-
-row_design <- "
-AB
-#C
-"
-positive_shift_row <-
-  positive_shift_plane + positive_shift_map + guide_area() +
-  plot_layout(
-    design = row_design,
-    widths = c(0.85, 1.35),
-    heights = c(1, 0.13),
-    guides = "collect"
-  )
-low_displacement_row <-
-  low_displacement_plane + low_displacement_map + guide_area() +
-  plot_layout(
-    design = row_design,
-    widths = c(0.85, 1.35),
-    heights = c(1, 0.13),
-    guides = "collect"
-  )
-figure <- positive_shift_row / low_displacement_row
-
-figure_file <- file.path(
-  "vignettes", "figures", "anchovy-climniche-priority"
-)
-ggsave(
-  paste0(figure_file, ".png"),
-  figure,
-  width = 183 / 25.4,
-  height = 150 / 25.4,
-  dpi = 300
-)
-ggsave(
-  paste0(figure_file, ".pdf"),
-  figure,
-  width = 183 / 25.4,
-  height = 150 / 25.4,
-  device = cairo_pdf
-)
+hot <- priority_row(positive_shift, "(a) Suitability and distance shift",
+                    "(b) Potential exposure hotspots")
+ref <- priority_row(low_displacement, "(c) Suitability and displacement",
+                    "(d) Potential climatic refugia")
+panel_theme <- theme(text = element_text(family = "Arial", colour = "black"),
+        plot.title = element_text(size = 8.5, face = "bold"),
+        axis.text = element_text(size = 6.5, colour = "black"),
+        legend.text = element_text(size = 6.5), legend.title = element_text(size = 7))
+figure <- wrap_plots(lapply(c(hot, ref), function(p) p + panel_theme), ncol = 2)
+file <- file.path("vignettes", "figures", "anchovy-climniche-priority")
+ggsave(paste0(file, ".png"), figure, width = 183, height = 142, units = "mm",
+       dpi = 600, bg = "white", device = ragg::agg_png)
+ggsave(paste0(file, ".pdf"), figure, width = 183, height = 142, units = "mm", device = cairo_pdf)

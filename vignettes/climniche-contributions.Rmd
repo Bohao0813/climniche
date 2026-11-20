@@ -100,26 +100,28 @@ contribution_bar <- ggplot2::ggplot(
   ggplot2::scale_fill_manual(values = variable_colours, guide = "none") +
   ggplot2::scale_x_continuous(labels = function(x) paste0(round(100 * x), "%")) +
   ggplot2::labs(
-    title = "(c) Distribution-wide climatic contributions",
+    title = "(a) Distribution-wide climatic contributions",
     x = "Mean absolute contribution share", y = NULL
   ) +
   ggplot2::theme_classic()
 
-contribution_maps / contribution_bar + patchwork::plot_layout(heights = c(1, 0.95))
+contribution_maps[[1]] <- contribution_maps[[1]] +
+  ggplot2::labs(title = "(b) Dominant climatic contribution")
+contribution_maps[[2]] <- contribution_maps[[2]] +
+  ggplot2::labs(title = "(c) Dominance share")
+contribution_bar / contribution_maps + patchwork::plot_layout(heights = c(0.9, 1.05))
 ```
 
 ```{r contribution-figure-output, echo = FALSE, out.width = "100%"}
 knitr::include_graphics("figures/anchovy-climniche-contributions.png")
 ```
 
-Panel (a) maps the variable with the largest absolute contribution and retains
-all six fitted climate variables in its legend.
-Panel (b) maps the dominant variable's share of the total absolute contribution
-at the same cell. Panel (c) shows the suitability-weighted mean of each
-variable's absolute share, calculated at each location before averaging.
-Mean pH has the largest absolute term in most cells with
-positive anchovy reference weight. Temperature range and salinity range have
-the largest term in smaller, geographically distinct areas.
+Mean pH accounts for 68.3% of the absolute contribution on average across
+the current modelled distribution (a). Each variable's share is calculated
+at each location before averaging with suitability weights. Temperature range
+dominates in the northern Adriatic and salinity range in much of the Aegean
+(b). Panel (c) shows the share attributable to the dominant variable at each
+location.
 
 The weighted dominance frequency is the reference-weighted fraction of cells
 with non-zero contribution for which a variable is uniquely dominant.

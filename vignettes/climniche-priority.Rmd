@@ -31,7 +31,7 @@ can be inspected.
 
 ## Mediterranean anchovy
 
-The spatial fit is taken from the
+Both rankings use the 2050 projection of the four-period series in the
 [European anchovy example](climniche-examples.html). Current SDM suitability
 provides the second criterion for both screens and also supplies the location
 weights defining the current climatic reference.
@@ -94,6 +94,8 @@ knitr::kable(screening_table, row.names = FALSE)
 positive_shift_figure <- plot_climniche_priority(
   positive_shift,
   type = "both",
+  max_points = sum(positive_shift[["table"]][["included"]]),
+  front_group_km = 60, front_count_breaks = c(3, 7, 14),
   map_value = "pareto_depth_score",
   study_region = mediterranean_boundary,
   degree_labels = "hemisphere"
@@ -102,9 +104,19 @@ positive_shift_figure <- plot_climniche_priority(
 low_displacement_figure <- plot_climniche_priority(
   low_displacement,
   type = "both",
+  max_points = sum(low_displacement[["table"]][["included"]]),
+  front_group_km = 60, front_count_breaks = c(3, 7, 14),
   map_value = "pareto_depth_score",
   study_region = mediterranean_boundary,
   degree_labels = "hemisphere"
+)
+
+patchwork::wrap_plots(
+  positive_shift_figure[[1]] + ggplot2::labs(title = "(a) Suitability and distance shift"),
+  positive_shift_figure[[2]] + ggplot2::labs(title = "(b) Potential exposure hotspots"),
+  low_displacement_figure[[1]] + ggplot2::labs(title = "(c) Suitability and displacement"),
+  low_displacement_figure[[2]] + ggplot2::labs(title = "(d) Potential climatic refugia"),
+  ncol = 2
 )
 ```
 
@@ -112,10 +124,13 @@ low_displacement_figure <- plot_climniche_priority(
 knitr::include_graphics("figures/anchovy-climniche-priority.png")
 ```
 
-Panels (a) and (c) retain the two objectives and outline the first Pareto
-front. Panels (b) and (d) map the depth of each retained cell relative to its
-own screen. Pareto depth scores are therefore interpreted within a screen, not
-compared between the two maps.
+Each purple diamond in (a, c) marks a rank-one location. On the maps (b, d),
+diamond area represents the number of rank-one locations in a group; no two
+locations within a group are more than 60 km apart. The two maps share a size
+scale. Background colour shows Pareto depth within each ranking.
+
+The 19 rank-one hotspot locations lie off eastern Spain. The 30 rank-one
+locations for potential refugia also include sites off Tunisia and Libya.
 
 Another quantity, such as abundance, habitat condition or management cost,
 can be supplied through `criterion`, with the preferred direction set by
@@ -123,3 +138,5 @@ can be supplied through `criterion`, with the preferred direction set by
 
 The Pareto procedure follows the spatial multi-criteria application of
 [Tracey et al. (2018)](https://doi.org/10.1371/journal.pone.0200203).
+For another ecological application, see
+[Martinetti et al. (2026)](https://doi.org/10.1088/1748-9326/ae4819).

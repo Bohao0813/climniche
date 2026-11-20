@@ -12,6 +12,8 @@ Run the main case study before the time-series script. Then run
 `mediterranean_anchovy_figures.R` to redraw the maps, summary and climatic
 contributions from the saved 2050 projection, using the same reference as the
 temporal example. This step does not refit the SDM or download climate layers.
+Run `mediterranean_anchovy_priority.R` after the time series as well. It uses
+that series' 2050 fit for both rankings and writes the table and map together.
 
 The main case-study script downloads OBIS occurrence records and Bio-ORACLE v3
 environmental layers. The time-series script reuses its fitted suitability

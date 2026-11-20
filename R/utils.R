@@ -296,7 +296,7 @@
   w <- w[ord]
   cum <- cumsum(w) / sum(w)
   idx <- findInterval(values, ref)
-  out <- ifelse(idx > 0, cum[idx], 0)
+  out <- c(0, cum)[idx + 1L]
   out[!is.finite(values)] <- NA_real_
   out
 }

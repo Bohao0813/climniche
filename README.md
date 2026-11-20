@@ -144,7 +144,9 @@ The current location weight is the default second criterion. Supply
 The [anchovy comparison](https://bohao0813.github.io/climniche/articles/climniche-priority.html)
 pairs continuous SDM suitability with larger positive Niche Distance Shift or,
 in a separate analysis, with smaller Climatic Displacement. The output retains
-both criteria, Pareto ranks and mapped depth scores.
+both criteria, Pareto ranks and mapped depth scores. On a map,
+`plot_climniche_priority()` can group nearby rank-one locations: diamond area
+shows how many locations each group contains, while colour shows Pareto depth.
 
 ## Climatic contributions
 

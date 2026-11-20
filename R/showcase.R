@@ -391,7 +391,7 @@ plot_climniche_summary_figure <- function(x, scope = c("current", "all"),
       colour = NA
     ) +
     ggplot2::scale_fill_gradientn(
-      colours = c("#fffaf0", "#f2ce91", "#d99238", "#8a3f20"),
+      colours = c("#ebcc97", "#e6ba75", "#985029"),
       trans = "sqrt",
       name = "Weight"
     ) +

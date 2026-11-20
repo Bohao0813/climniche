@@ -49,7 +49,7 @@ future_series <- list(
 
 # Compare all periods with the same current climatic reference.
 series <- fit_climniche_series(
-  current = current_climate,
+  current = current_layers[[climate_variables]],
   future = future_series,
   time = projection_years,
   scenario = "SSP2-4.5",

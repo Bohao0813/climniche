@@ -164,6 +164,8 @@ stopifnot(isTRUE(all.equal(
   tolerance = 1e-12
 )))
 single_percentile <- niche_percentile(1, 1, occupied = 2)
+mixed_endpoints <- niche_percentile(c(1, 2, 2, 3), c(0, 2, 3, 1), c(1, 2, 3, 4))
+stopifnot(isTRUE(all.equal(mixed_endpoints$future, c(0, 0.6, 1, 0.1))))
 stopifnot(identical(single_percentile$current, 1))
 stopifnot(identical(single_percentile$future, 1))
 

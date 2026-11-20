@@ -1,6 +1,8 @@
 if (getRversion() >= "2.15.1") {
   utils::globalVariables(c(
     "cell_weight",
+    "count",
+    "size",
     "climate_change_amount",
     "climate_reconfiguration",
     "contribution",

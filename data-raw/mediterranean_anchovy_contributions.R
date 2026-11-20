@@ -154,7 +154,7 @@ variable_plot <- ggplot() +
     name = "Climate variable"
   ) +
   map_coordinates +
-  labs(title = "(a) Dominant climatic contribution", x = NULL, y = NULL) +
+  labs(title = "(b) Dominant climatic contribution", x = NULL, y = NULL) +
   guides(fill = guide_legend(
     nrow = 3,
     byrow = TRUE,
@@ -183,7 +183,7 @@ share_plot <- ggplot() +
     name = "Dominance share"
   ) +
   map_coordinates +
-  labs(title = "(b) Dominance share", x = NULL, y = NULL) +
+  labs(title = "(c) Dominance share", x = NULL, y = NULL) +
   guides(fill = guide_colourbar(title.position = "top")) +
   map_theme() +
   theme(legend.key.width = grid::unit(18, "mm"))
@@ -197,14 +197,14 @@ contribution_bar <- ggplot(contribution_summary,
                            aes(mean_absolute_share, label, fill = label)) +
   geom_col(width = 0.65) + scale_fill_manual(values = palette, guide = "none") +
   scale_x_continuous(labels = function(x) paste0(round(100 * x), "%")) +
-  labs(title = "(c) Distribution-wide climatic contributions",
+  labs(title = "(a) Distribution-wide climatic contributions",
        x = "Mean absolute contribution share", y = NULL) +
   theme_classic(base_size = 8.5, base_family = "Arial") +
   theme(text = element_text(colour = "black"),
         axis.text = element_text(colour = "black"),
         plot.title = element_text(face = "bold"))
-figure <- (variable_plot + share_plot + plot_layout(widths = c(1, 1))) /
-  contribution_bar + plot_layout(heights = c(1, 0.95))
+figure <- contribution_bar / (variable_plot + share_plot + plot_layout(widths = c(1, 1))) +
+  plot_layout(heights = c(0.9, 1.05))
 figure_file <- file.path(
   "vignettes", "figures", "anchovy-climniche-contributions"
 )

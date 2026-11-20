@@ -504,6 +504,16 @@ print.climniche_priority <- function(x, ...) {
 #' @param study_region Optional study-region boundary accepted by
 #'   [plot_climniche_map()].
 #' @param legend_position Legend position for the map.
+#' @param front_group_km Optional maximum great-circle separation (km) within
+#'   a group of rank-one locations. With a positive distance, the map overlays
+#'   one diamond per complete-linkage group at its most central member
+#'   (smallest sum of distances). Area represents the number of locations.
+#'   Requires a known raster CRS and `sf`. The default, `NULL`, draws no
+#'   overlay. Grouping affects only the map, not ranks or the decision plane.
+#'   Pairwise grouping is available for up to 5,000 rank-one locations.
+#' @param front_count_breaks Optional positive integer counts for the diamond
+#'   legend. To compare maps, supply the same breaks with an upper break at
+#'   least as large as the largest group on either map.
 #' @param ... Additional arguments passed to `plot_climniche_priority()` by the
 #'   S3 `plot()` method.
 #'
@@ -533,7 +543,9 @@ plot_climniche_priority <- function(
     extent = NULL,
     degree_labels = c("auto", "none", "hemisphere"),
     study_region = NULL,
-    legend_position = "bottom") {
+    legend_position = "bottom",
+    front_group_km = NULL,
+    front_count_breaks = NULL) {
   .need_ggplot2()
   if (!inherits(x, "climniche_priority")) {
     stop("x must be a climniche_priority object.", call. = FALSE)
@@ -547,8 +559,10 @@ plot_climniche_priority <- function(
     stop("seed must be an integer.", call. = FALSE)
   }
 
-  plane <- .plot_priority_plane(x, max_points = max_points, seed = seed)
-  if (identical(type, "plane")) return(plane)
+  if (type != "map") {
+    plane <- .plot_priority_plane(x, max_points = max_points, seed = seed)
+    if (identical(type, "plane")) return(plane)
+  }
 
   map <- .plot_priority_map(
     x,
@@ -556,7 +570,9 @@ plot_climniche_priority <- function(
     extent = extent,
     degree_labels = degree_labels,
     study_region = study_region,
-    legend_position = legend_position
+    legend_position = legend_position,
+    front_group_km = front_group_km,
+    front_count_breaks = front_count_breaks
   )
   if (identical(type, "map")) return(map)
   if (!requireNamespace("patchwork", quietly = TRUE)) {
@@ -632,11 +648,11 @@ plot.climniche_priority <- function(x, ...) {
     ggplot2::geom_point(
       data = front,
       mapping = ggplot2::aes(x = criterion_value, y = exposure_value),
-      shape = 21,
-      fill = NA,
-      colour = "black",
-      size = 1.15,
-      stroke = 0.25,
+      shape = 23,
+      fill = "#41226a",
+      colour = "white",
+      size = 1.85,
+      stroke = 0.38,
       inherit.aes = FALSE
     ) +
     ggplot2::scale_colour_gradientn(
@@ -659,7 +675,8 @@ plot.climniche_priority <- function(x, ...) {
 }
 
 .plot_priority_map <- function(x, map_value, extent, degree_labels,
-                               study_region, legend_position) {
+                               study_region, legend_position,
+                               front_group_km, front_count_breaks) {
   raster_name <- map_value
   if (identical(map_value, "pareto_depth_score") &&
       is.null(x$rasters[[map_value]]) &&
@@ -731,7 +748,58 @@ plot.climniche_priority <- function(x, ...) {
       lineend = "round"
     )
   }
-  plot
+  if (is.null(front_group_km)) {
+    if (!is.null(front_count_breaks)) stop("front_count_breaks requires front_group_km.", call. = FALSE)
+    return(plot)
+  }
+  front <- data[data$value == 1, c("x", "y"), drop = FALSE]
+  groups <- .priority_map_groups(front, raster, front_group_km)
+  upper <- max(groups$count)
+  if (is.null(front_count_breaks)) {
+    front_count_breaks <- unique(as.integer(round(c(1, upper / 2, upper))))
+    front_count_breaks <- front_count_breaks[front_count_breaks >= 1]
+  } else if (!is.numeric(front_count_breaks) || !length(front_count_breaks) ||
+             any(!is.finite(front_count_breaks) | front_count_breaks < 1 |
+                 front_count_breaks != floor(front_count_breaks))) {
+    stop("front_count_breaks must be positive integer counts.", call. = FALSE)
+  }
+  upper <- max(upper, front_count_breaks)
+  plot +
+    ggplot2::geom_point(data = groups, inherit.aes = FALSE,
+      ggplot2::aes(x, y, size = ggplot2::stage(count, after_scale = size * 1.24)),
+      shape = 18, stroke = 0, colour = "white", show.legend = FALSE) +
+    ggplot2::geom_point(data = groups, inherit.aes = FALSE,
+      ggplot2::aes(x, y, size = count), shape = 18, stroke = 0, colour = "#41226a") +
+    ggplot2::scale_size_area(name = "Rank-one locations", max_size = 3.8,
+      limits = c(0, upper), breaks = front_count_breaks,
+      guide = ggplot2::guide_legend(order = 2, nrow = 1, title.position = "top"))
+}
+
+.priority_map_groups <- function(front, raster, km) {
+  km <- .check_finite_scalar(km, "front_group_km")
+  if (km <= 0) stop("front_group_km must be positive.", call. = FALSE)
+  if (!requireNamespace("sf", quietly = TRUE)) {
+    stop("sf is required to group rank-one map locations.", call. = FALSE)
+  }
+  crs <- sf::st_crs(if (.is_raster(raster)) raster::crs(raster) else terra::crs(raster))
+  if (is.na(crs)) stop("Grouping requires a known raster CRS.", call. = FALSE)
+  if (nrow(front) == 1L) return(transform(front, count = 1L))
+  if (nrow(front) > 5000L) {
+    stop("Pairwise grouping supports up to 5,000 rank-one locations. Use the ungrouped map.", call. = FALSE)
+  }
+  pts <- sf::st_as_sf(front, coords = c("x", "y"), crs = crs)
+  ll <- sf::st_coordinates(sf::st_transform(pts, "OGC:CRS84")) * pi / 180
+  xyz <- cbind(cos(ll[, 2]) * cos(ll[, 1]), cos(ll[, 2]) * sin(ll[, 1]), sin(ll[, 2]))
+  # Convert unit-sphere chords to great-circle distances, including across the dateline.
+  dist <- stats::dist(xyz)
+  earth_radius_km <- 6371.0088
+  dist[] <- 2 * earth_radius_km * asin(pmin(1, dist[] / 2))
+  groups <- stats::cutree(stats::hclust(dist, method = "complete"), h = km)
+  distances <- as.matrix(dist)
+  do.call(rbind, lapply(split(seq_len(nrow(front)), groups), function(i) {
+    member <- i[which.min(rowSums(distances[i, i, drop = FALSE]))]
+    transform(front[member, , drop = FALSE], count = length(i))
+  }))
 }
 
 .priority_plane_subtitle <- function(x) {
@@ -748,7 +816,7 @@ plot.climniche_priority <- function(x, ...) {
     "lower criterion values"
   }
   paste0(
-    "Pareto rank 1 is outlined; ", exposure_text, " and ", criterion_text,
+    "Diamonds mark Pareto rank 1; ", exposure_text, " and ", criterion_text,
     " are preferred"
   )
 }

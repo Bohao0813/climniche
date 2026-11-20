@@ -1,5 +1,8 @@
 # climniche 0.3.9
 
+* Fixed a weighted-percentile indexing error when some projected values
+  fall below the smallest current reference value.
+
 * Corrected asymmetric signed map scales so that zero retains its neutral
   colour and both negative and positive gradients use the requested limits.
 * Added per-metric map options for colour limits, breaks and transformations.
@@ -9,6 +12,9 @@
 * Updated the conceptual figure and Mediterranean examples to match the
   revised interpretation of location weights, climatic contributions and
   boundary exceedance.
+* Priority maps can show rank-one locations as proportional diamonds using
+  `front_group_km`. The Mediterranean figures and tables use the same 2050
+  projection as the time series.
 
 # climniche 0.3.8
 

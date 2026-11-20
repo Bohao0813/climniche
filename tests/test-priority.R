@@ -310,5 +310,33 @@ if (requireNamespace("terra", quietly = TRUE)) {
       plot_climniche_priority(saved_spatial_priority, type = "map"),
       "ggplot"
     ))
+    if (requireNamespace("sf", quietly = TRUE)) {
+      # At the equator these adjacent cell centres are about 22 km apart.
+      tile <- terra::rast(nrows = 1, ncols = 5, xmin = 0, xmax = 1,
+                          ymin = 0, ymax = 0.2, crs = "EPSG:4326")
+      terra::values(tile) <- c(1, 1, NA, 2, 1)
+      small <- spatial_priority
+      small$rasters$pareto_rank <- tile
+      grouped <- function(x, ...) plot_climniche_priority(
+        x, type = "map", map_value = "pareto_rank", front_group_km = 30, ...)
+      p <- grouped(small, front_count_breaks = c(1, 2, 4))
+      groups <- p$layers[[length(p$layers)]]$data
+      sizes <- ggplot2::ggplot_build(p)$data[[length(p$layers)]]$size
+      stopifnot(identical(sort(groups$count), 1:2),
+                all(groups$x %in% p$data$x[p$data$value == 1]),
+                isTRUE(all.equal(sizes^2 / 3.8^2, groups$count / 4)),
+                identical(p$data$value, c(1, 1, 2, 1)),
+                inherits(try(grouped(small, front_count_breaks = 1.5), silent = TRUE), "try-error"))
+      terra::values(tile) <- c(1, 2, NA, 2, 2)
+      small$rasters$pareto_rank <- tile
+      p <- grouped(small)
+      stopifnot(identical(p$layers[[length(p$layers)]]$data$count, 1L))
+      projected <- terra::rast(nrows = 1, ncols = 5, xmin = 0, xmax = 1e5,
+                               ymin = 0, ymax = 2e4, crs = "EPSG:3857")
+      terra::values(projected) <- c(1, 1, NA, 2, 1)
+      small$rasters$pareto_rank <- projected
+      p <- grouped(small)
+      stopifnot(identical(sort(p$layers[[length(p$layers)]]$data$count), 1:2))
+    }
   }
 }

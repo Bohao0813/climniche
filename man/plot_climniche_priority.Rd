@@ -15,7 +15,9 @@ plot_climniche_priority(
   extent = NULL,
   degree_labels = c("auto", "none", "hemisphere"),
   study_region = NULL,
-  legend_position = "bottom"
+  legend_position = "bottom",
+  front_group_km = NULL,
+  front_count_breaks = NULL
 )
 
 \method{plot}{climniche_priority}(x, ...)
@@ -43,6 +45,18 @@ Pareto rank 1 is always retained.}
 \code{\link[=plot_climniche_map]{plot_climniche_map()}}.}
 
 \item{legend_position}{Legend position for the map.}
+
+\item{front_group_km}{Optional maximum great-circle separation (km) within
+a group of rank-one locations. With a positive distance, the map overlays
+one diamond per complete-linkage group at its most central member
+(smallest sum of distances). Area represents the number of locations.
+Requires a known raster CRS and \code{sf}. The default, \code{NULL}, draws no
+overlay. Grouping affects only the map, not ranks or the decision plane.
+Pairwise grouping is available for up to 5,000 rank-one locations.}
+
+\item{front_count_breaks}{Optional positive integer counts for the diamond
+legend. To compare maps, supply the same breaks with an upper break at
+least as large as the largest group on either map.}
 
 \item{...}{Additional arguments passed to \code{plot_climniche_priority()} by the
 S3 \code{plot()} method.}

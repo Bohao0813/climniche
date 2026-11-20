@@ -125,20 +125,23 @@ comparison.
 
 ## Mediterranean maps
 
-The full raster workflow uses the same climatic variables and reference
-weights.
+The maps use the 2050 projection from a single current reference fitted for
+all four periods. The 2,000-cell example above fits its own reference.
 
 ```{r mediterranean-maps-code, eval = FALSE}
-# Fit and map exposure within the Mediterranean study region.
-spatial_fit <- fit_climniche_terra(
+# Keep the current reference fixed across the four projections.
+series <- fit_climniche_series(
   current = current_layers[[climate_variables]],
-  future = future_layers[[climate_variables]],
+  future = list(ssp245_2030 = climate_2030, ssp245_2050 = climate_2050,
+                ssp245_2070 = climate_2070, ssp245_2090 = climate_2090),
+  time = c(2030, 2050, 2070, 2090),
+  scenario = "SSP2-4.5",
   occupied = anchovy_suitability,
   occupied_threshold = sdm_threshold,
   domain = mediterranean_sea_mask,
-  sensitivity = climatic_weights,
-  preprocess = FALSE
+  sensitivity = climatic_weights
 )
+spatial_fit <- series[["fits"]][["ssp245_2050"]]
 
 metric_maps <- plot_climniche_maps(
   spatial_fit,
@@ -182,7 +185,9 @@ uses log(1 + E), with labels in the original distance units.
 Panel (a) compares Climatic Displacement with Niche Distance Shift. Locations
 with similar amounts of change can move different distances towards or away
 from the average climate. Panel (b) compares Climatic Reconfiguration with
-Niche Boundary Exceedance. Panel (c) shows the suitability-weighted
+Niche Boundary Exceedance on linear axes. Colour indicates the summed
+suitability of locations in each bin; white bins contain no locations.
+Panel (c) shows the suitability-weighted
 distributions of all four metrics.
 
 ```{r summary-figure-code, eval = FALSE}
