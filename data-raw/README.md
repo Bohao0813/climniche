@@ -33,6 +33,13 @@ simplified geometry and the source geometry selected the same cells at the
 example raster resolution. SHA-256:
 `21FFA785F1D3CDC20CBCBF398B46C42C0F4923306A3DF20E6910CB4468D63479`.
 
+For the published occurrence sample, set `CLIMNICHE_OCCURRENCE_BOUNDARY` to
+the full-resolution Mediterranean Sea polygon (MRGID 1905, IHO Sea Areas v3)
+before running the main script. With the original OBIS records this gives
+462 presence cells. The default simplified coastline excludes one nearshore
+record and gives 461 cells, which changes the fitted SDM and its TSS cutoff.
+This setting affects occurrence filtering only, not the raster mask.
+
 Raw downloads stay under `output/raw_downloads/`. Model outputs, including any
 manuscript PDF/SVG/TIFF copies, are written under `output/`. Neither location is
 included in the CRAN source package. The prepared tables used by the vignette,

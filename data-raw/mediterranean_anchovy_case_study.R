@@ -88,7 +88,13 @@ occ <- unique(occ[, intersect(c("scientificName", "longitude", "latitude",
                                 "eventDate"), names(occ))])
 occ_sf <- sf::st_as_sf(occ, coords = c("longitude", "latitude"),
                        crs = 4326, remove = FALSE)
-inside_med <- lengths(sf::st_intersects(occ_sf, med_boundary)) > 0
+occurrence_boundary <- med_boundary
+occurrence_file <- Sys.getenv("CLIMNICHE_OCCURRENCE_BOUNDARY")
+if (nzchar(occurrence_file)) {
+  occurrence_boundary <- sf::st_read(occurrence_file, quiet = TRUE)
+  occurrence_boundary <- sf::st_make_valid(sf::st_transform(occurrence_boundary, 4326))
+}
+inside_med <- lengths(sf::st_intersects(occ_sf, occurrence_boundary)) > 0
 occ <- occ[inside_med, , drop = FALSE]
 utils::write.csv(occ, file.path(out_dir, "anchovy_obis_presence_records.csv"),
                  row.names = FALSE)
