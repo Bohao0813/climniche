@@ -1,5 +1,5 @@
 <p align="center" style="margin-top: 28px; margin-bottom: 24px;">
-  <img src="man/figures/climniche-hex.png" width="190" alt="climniche logo" />
+  <a href="https://raw.githubusercontent.com/Bohao0813/climniche/main/man/figures/climniche-logo.png"><img src="man/figures/climniche-logo.png" width="360" alt="climniche logo" /></a>
 </p>
 
 # climniche
