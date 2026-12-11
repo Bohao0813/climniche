@@ -1,5 +1,4 @@
-r_files <- list.files("R", pattern = "[.]R$", full.names = TRUE)
-invisible(lapply(r_files, source))
+library(climniche)
 suppressPackageStartupMessages({
   library(biooracler)
   library(ggplot2)
@@ -10,10 +9,10 @@ suppressPackageStartupMessages({
 
 sf::sf_use_s2(FALSE)
 
-case_run <- Sys.getenv("CLIMNICHE_CASE_RUN", "20260619_zscore_example")
+case_run <- Sys.getenv("CLIMNICHE_CASE_RUN", "default")
 run_dir <- file.path("output", "mediterranean_anchovy", case_run)
 case_dir <- file.path("inst", "extdata", "mediterranean_anchovy")
-input_root <- file.path("..", "..", "data-raw")
+input_root <- file.path("output", "raw_downloads")
 biooracle_dir <- file.path(input_root, "biooracle_v3")
 region_file <- file.path("data-raw", "mediterranean_iho_mrgid1905.geojson")
 dir.create(biooracle_dir, showWarnings = FALSE, recursive = TRUE)
@@ -30,7 +29,7 @@ region_extent <- terra::ext(
 )
 
 manifest <- read.csv(
-  file.path(case_dir, "anchovy_biooracle_layer_manifest.csv")
+  file.path(run_dir, "anchovy_biooracle_layer_manifest.csv")
 )
 specs <- manifest[manifest$retained_for_climniche, ]
 years <- c(2030, 2050, 2070, 2090)
@@ -120,13 +119,13 @@ if (!terra::compareGeom(current[[1]], suitability, stopOnError = FALSE)) {
 }
 
 sdm_settings <- read.csv(
-  file.path(case_dir, "anchovy_presence_background_sdm_settings.csv")
+  file.path(run_dir, "anchovy_presence_background_sdm_settings.csv")
 )
 sdm_threshold <- as.numeric(
   sdm_settings$value[sdm_settings$setting == "sdm_threshold"]
 )
 sensitivity_table <- read.csv(
-  file.path(case_dir, "anchovy_climniche_sensitivity_weights.csv")
+  file.path(run_dir, "anchovy_climniche_sensitivity_weights.csv")
 )
 sensitivity <- setNames(
   sensitivity_table$sensitivity_weight,

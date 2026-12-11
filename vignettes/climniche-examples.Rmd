@@ -171,7 +171,7 @@ metric_maps <- plot_climniche_maps(
 metric_maps
 ```
 
-```{r mediterranean-maps-figure, echo = FALSE, out.width = "100%"}
+```{r mediterranean-maps-figure, echo = FALSE, purl = FALSE, out.width = "100%"}
 knitr::include_graphics("figures/anchovy-mediterranean-maps.png")
 ```
 
@@ -201,7 +201,7 @@ summary_figure <- plot_climniche_summary_figure(
 summary_figure
 ```
 
-```{r summary-figure-output, echo = FALSE, out.width = "95%"}
+```{r summary-figure-output, echo = FALSE, purl = FALSE, out.width = "95%"}
 knitr::include_graphics("figures/anchovy-climniche-summary.png")
 ```
 

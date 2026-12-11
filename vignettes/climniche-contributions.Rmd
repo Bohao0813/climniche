@@ -112,7 +112,7 @@ contribution_maps[[2]] <- contribution_maps[[2]] +
 contribution_bar / contribution_maps + patchwork::plot_layout(heights = c(0.9, 1.05))
 ```
 
-```{r contribution-figure-output, echo = FALSE, out.width = "100%"}
+```{r contribution-figure-output, echo = FALSE, purl = FALSE, out.width = "100%"}
 knitr::include_graphics("figures/anchovy-climniche-contributions.png")
 ```
 

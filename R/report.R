@@ -254,13 +254,13 @@ climniche_summary <- function(x, scope = c("current", "all")) {
       tab$climate_reconfiguration, weights, 0.90
     ),
     prop_toward_niche_center = get_descriptor_prop(
-      "Toward realised niche centre"
+      "Toward the reference centre"
     ),
     prop_limited_niche_distance_shift = get_descriptor_prop(
       "Limited Niche Distance Shift"
     ),
     prop_away_from_niche_center = get_descriptor_prop(
-      "Away from realised niche centre"
+      "Away from the reference centre"
     ),
     prop_beyond_niche_boundary = get_descriptor_prop(
       "Beyond empirical niche boundary"

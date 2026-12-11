@@ -1,11 +1,11 @@
-pkgload::load_all(".")
+library(climniche)
 library(ggplot2)
 library(patchwork)
 library(terra)
 library(sf)
 sf_use_s2(FALSE)
 
-case_run <- Sys.getenv("CLIMNICHE_CASE_RUN", "20260619_zscore_example")
+case_run <- Sys.getenv("CLIMNICHE_CASE_RUN", "default")
 run_dir <- file.path("output", "mediterranean_anchovy", case_run)
 series <- readRDS(file.path(run_dir, "anchovy_climniche_series.rds"))
 fit <- series$fits[["ssp245_2050"]]
@@ -77,7 +77,7 @@ summary_figure <- plot_climniche_summary_figure(
 )
 
 contribution <- climniche_dominant_contribution(fit, scope = "current")
-manifest <- read.csv("inst/extdata/mediterranean_anchovy/anchovy_biooracle_layer_manifest.csv")
+manifest <- read.csv(file.path(run_dir, "anchovy_biooracle_layer_manifest.csv"))
 variable_labels <- setNames(manifest$label, manifest$variable)
 variable_colours <- c(temperature_mean = "#0072B2", temperature_range = "#D55E00",
                       salinity_range = "#009E73", ph_mean = "#CC79A7",

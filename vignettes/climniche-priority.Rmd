@@ -120,7 +120,7 @@ patchwork::wrap_plots(
 )
 ```
 
-```{r screening-figure-output, echo = FALSE, out.width = "100%"}
+```{r screening-figure-output, echo = FALSE, purl = FALSE, out.width = "100%"}
 knitr::include_graphics("figures/anchovy-climniche-priority.png")
 ```
 

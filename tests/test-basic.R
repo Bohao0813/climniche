@@ -34,6 +34,10 @@ away_numeric_occupied <- fit_climniche(
 )
 
 stopifnot(inherits(toward, "climniche_fit"))
+old_away <- away
+levels(old_away$radial_direction) <- sub("the reference centre", "realised niche centre",
+                                        levels(away$radial_direction), fixed = TRUE)
+stopifnot(identical(climniche_table(old_away), climniche_table(away)))
 stopifnot(identical(away$occupied, away_numeric_occupied$occupied))
 stopifnot(length(toward$climate_change_amount) == nrow(sim$current))
 stopifnot(length(toward$climate_reconfiguration) == nrow(sim$current))
@@ -195,9 +199,9 @@ stopifnot(all(c("occupied_weight", "climate_reconfiguration",
 stopifnot(!("class" %in% names(tab)))
 stopifnot(!("mixed_variable_response" %in% names(tab)))
 stopifnot(identical(levels(away$radial_direction), c(
-  "Toward realised niche centre",
+  "Toward the reference centre",
   "Limited Niche Distance Shift",
-  "Away from realised niche centre"
+  "Away from the reference centre"
 )))
 stopifnot(identical(levels(away$boundary_status), c(
   "Within empirical niche boundary",
@@ -413,6 +417,20 @@ pre_cnfa <- fit_climniche(
 )
 stopifnot(inherits(pre_cnfa, "climniche_fit"))
 stopifnot(ncol(pre_cnfa$current) == 4L)
+
+cnfa_slots <- list(mf = c(0.5, 0, 1, -1), sf = c(1, 4, 2, 3),
+                   co = diag(4), eig = c(4, 3, 2, 1))
+methods::setClass("ClimnicheCnfaTest",
+                  slots = c(mf = "numeric", sf = "numeric", co = "matrix", eig = "numeric"))
+cnfa_s4 <- do.call(methods::new, c("ClimnicheCnfaTest", cnfa_slots))
+for (metric in c("diag", "factor")) {
+  fit_with <- function(obj) fit_climniche(pre_current, pre_future, cnfa = obj,
+                                         metric = metric, scale = FALSE, preprocess = FALSE)
+  s4_fit <- fit_with(cnfa_s4)
+  list_fit <- fit_with(cnfa_slots)
+  stopifnot(identical(s4_fit$center, list_fit$center),
+            identical(s4_fit$A, list_fit$A))
+}
 
 bad_cnfa_preprocess <- try(fit_climniche(
   pre_current,

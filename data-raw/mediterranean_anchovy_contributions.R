@@ -1,4 +1,4 @@
-pkgload::load_all(".")
+library(climniche)
 
 library(ggplot2)
 library(patchwork)
@@ -7,7 +7,7 @@ library(terra)
 
 sf_use_s2(FALSE)
 
-case_run <- Sys.getenv("CLIMNICHE_CASE_RUN", "20260619_zscore_example")
+case_run <- Sys.getenv("CLIMNICHE_CASE_RUN", "default")
 run_dir <- file.path("output", "mediterranean_anchovy", case_run)
 series <- readRDS(file.path(run_dir, "anchovy_climniche_series.rds"))
 fit <- series$fits[["ssp245_2050"]]
@@ -22,7 +22,7 @@ fit$rasters <- list(
 contribution <- climniche_dominant_contribution(fit, scope = "current")
 
 case_dir <- file.path("inst", "extdata", "mediterranean_anchovy")
-manifest <- read.csv(file.path(case_dir, "anchovy_biooracle_layer_manifest.csv"))
+manifest <- read.csv(file.path(run_dir, "anchovy_biooracle_layer_manifest.csv"))
 variable_labels <- setNames(manifest$label, manifest$variable)
 
 contribution_summary <- contribution$summary

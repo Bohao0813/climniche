@@ -170,7 +170,7 @@ patchwork::wrap_plots(
 )
 ```
 
-```{r range-figure-output, echo = FALSE, out.width = "100%"}
+```{r range-figure-output, echo = FALSE, purl = FALSE, out.width = "100%"}
 knitr::include_graphics("figures/anchovy-climniche-through-time.png")
 ```
 
@@ -251,7 +251,7 @@ frequency_map <- plot_climniche_departure_map(
 patchwork::wrap_plots(onset_map, frequency_map, nrow = 1)
 ```
 
-```{r departure-map-output, echo = FALSE, out.width = "100%"}
+```{r departure-map-output, echo = FALSE, purl = FALSE, out.width = "100%"}
 knitr::include_graphics("figures/anchovy-climniche-time-maps.png")
 ```
 

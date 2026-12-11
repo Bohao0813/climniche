@@ -70,10 +70,12 @@ Plot ecological screening of climate exposure
 }
 \examples{
 sim <- simulate_climniche(n = 400, p = 6, seed = 21)
+# Simulated suitability declines with distance from the origin.
+suitability <- exp(-rowSums(sim[["current"]]^2) / 2)
 fit <- fit_climniche(
   sim[["current"]],
   sim[["future_away"]],
-  occupied = sim[["occupied"]],
+  occupied = suitability,
   sensitivity = sim[["sensitivity"]]
 )
 priority <- climniche_priority(fit)

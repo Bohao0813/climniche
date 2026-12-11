@@ -1,4 +1,4 @@
-pkgload::load_all(".")
+library(climniche)
 library(ggplot2)
 library(patchwork)
 library(sf)
@@ -6,7 +6,7 @@ library(terra)
 
 sf::sf_use_s2(FALSE)
 
-case_run <- Sys.getenv("CLIMNICHE_CASE_RUN", "20260619_zscore_example")
+case_run <- Sys.getenv("CLIMNICHE_CASE_RUN", "default")
 run_dir <- file.path("output", "mediterranean_anchovy", case_run)
 series <- readRDS(file.path(run_dir, "anchovy_climniche_series.rds"))
 fit <- series$fits[["ssp245_2050"]]

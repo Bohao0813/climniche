@@ -1,8 +1,8 @@
 .radial_direction_levels <- function() {
   c(
-    "Toward realised niche centre",
+    "Toward the reference centre",
     "Limited Niche Distance Shift",
-    "Away from realised niche centre"
+    "Away from the reference centre"
   )
 }
 
@@ -48,9 +48,9 @@
   radial_direction <- rep("Limited Niche Distance Shift",
                           length(niche_distance_change))
   radial_direction[niche_distance_change < -tolerance] <-
-    "Toward realised niche centre"
+    "Toward the reference centre"
   radial_direction[niche_distance_change > tolerance] <-
-    "Away from realised niche centre"
+    "Away from the reference centre"
 
   boundary_status <- ifelse(
     niche_boundary_exceedance > boundary_exceedance_tolerance,

@@ -168,9 +168,9 @@ climniche_summary_figure_data <- function(x, scope = c("current", "all"),
 
   descriptors <- .descriptor_summary(tab, tab_weight)
   descriptor_levels <- c(
-    "Away from realised niche centre",
+    "Away from the reference centre",
     "Limited Niche Distance Shift",
-    "Toward realised niche centre",
+    "Toward the reference centre",
     "Beyond empirical niche boundary",
     "Within empirical niche boundary"
   )

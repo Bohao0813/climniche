@@ -1,5 +1,4 @@
-r_files <- list.files("R", pattern = "[.]R$", full.names = TRUE)
-invisible(lapply(r_files, source))
+library(climniche)
 
 suppressPackageStartupMessages({
   library(terra)
@@ -17,17 +16,14 @@ sf::sf_use_s2(FALSE)
 species_name <- "Engraulis encrasicolus"
 region_name <- "Mediterranean Sea"
 
-input_root <- file.path("..", "..", "data-raw")
+input_root <- file.path("output", "raw_downloads")
 data_dir <- file.path(input_root, "mediterranean_anchovy")
 biooracle_dir <- file.path(input_root, "biooracle_v3")
 region_file <- file.path(
   "data-raw",
   "mediterranean_iho_mrgid1905.geojson"
 )
-run_id <- Sys.getenv(
-  "CLIMNICHE_CASE_RUN",
-  format(Sys.time(), "%Y%m%d_%H%M%S")
-)
+run_id <- Sys.getenv("CLIMNICHE_CASE_RUN", "default")
 out_dir <- file.path("output", "mediterranean_anchovy", run_id)
 
 dir.create(data_dir, showWarnings = FALSE, recursive = TRUE)

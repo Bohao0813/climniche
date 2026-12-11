@@ -369,6 +369,10 @@ plot_climniche_departure_map <- function(
              call. = FALSE)
       }
       value <- as.numeric(value)
+      if (is.null(limits) && any(is.finite(value))) {
+        limits <- range(value, finite = TRUE)
+        if (diff(limits) == 0) limits <- limits + c(-0.5, 0.5)
+      }
     }
     if (metric %in% c("boundary_exceedance_projection_fraction",
                       "boundary_exceedance_time_fraction",

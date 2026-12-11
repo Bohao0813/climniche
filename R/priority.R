@@ -72,10 +72,12 @@
 #'
 #' @examples
 #' sim <- simulate_climniche(n = 500, p = 6, seed = 18)
+#' # Simulated suitability declines with distance from the origin.
+#' suitability <- exp(-rowSums(sim[["current"]]^2) / 2)
 #' fit <- fit_climniche(
 #'   sim[["current"]],
 #'   sim[["future_away"]],
-#'   occupied = sim[["occupied"]],
+#'   occupied = suitability,
 #'   sensitivity = sim[["sensitivity"]]
 #' )
 #' priority <- climniche_priority(fit)
@@ -171,7 +173,7 @@ climniche_priority <- function(
   front_sizes <- tabulate(ranks, nbins = max(ranks))
 
   table <- data.frame(
-    cell = seq_len(n),
+    cell = x$cell_index %||% seq_len(n),
     reference_weight = reference_weight,
     pareto_rank = pareto_rank,
     pareto_depth_score = pareto_depth_score,
@@ -522,10 +524,12 @@ print.climniche_priority <- function(x, ...) {
 #'
 #' @examples
 #' sim <- simulate_climniche(n = 400, p = 6, seed = 21)
+#' # Simulated suitability declines with distance from the origin.
+#' suitability <- exp(-rowSums(sim[["current"]]^2) / 2)
 #' fit <- fit_climniche(
 #'   sim[["current"]],
 #'   sim[["future_away"]],
-#'   occupied = sim[["occupied"]],
+#'   occupied = suitability,
 #'   sensitivity = sim[["sensitivity"]]
 #' )
 #' priority <- climniche_priority(fit)

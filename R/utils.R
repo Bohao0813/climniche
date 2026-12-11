@@ -323,7 +323,8 @@
   if (!is.null(x$radial_direction) && !is.null(x$boundary_status)) {
     return(list(
       radial_direction = factor(
-        as.character(x$radial_direction),
+        sub(" realised niche centre$", " the reference centre",
+            as.character(x$radial_direction)),
         levels = .radial_direction_levels()
       ),
       boundary_status = factor(
@@ -707,7 +708,7 @@
   if (is.null(object)) {
     return(NULL)
   }
-  if (methods::is(object, "S4") && name %in% methods::slotNames(object)) {
+  if (isS4(object) && name %in% methods::slotNames(object)) {
     return(methods::slot(object, name))
   }
   if (is.list(object) && !is.null(object[[name]])) {

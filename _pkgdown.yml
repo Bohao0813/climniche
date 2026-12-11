@@ -13,7 +13,7 @@ template:
       google: Source Code Pro
   includes:
     in_header: |
-      <link rel="icon" type="image/svg+xml" href="/climniche/reference/figures/climniche-hex.svg">
+      <link rel="icon" type="image/png" href="/climniche/reference/figures/climniche-hex.png">
 navbar:
   structure:
     left: [examples, reference, news]

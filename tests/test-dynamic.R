@@ -548,4 +548,26 @@ if (requireNamespace("terra", quietly = TRUE)) {
     terra_reference_fit$boundary_radius,
     tolerance = 0
   )))
+
+  if (requireNamespace("ggplot2", quietly = TRUE)) {
+    years <- c(2030, 2050, 2070, 2090)
+    group <- rep(seq_along(years), 3)
+    projections <- lapply(seq_along(years), function(k) {
+      future <- terra_current
+      terra::values(future) <- cbind(ifelse(group <= k, 5, 0), 0 * group)
+      future
+    })
+    timing <- fit_climniche_series(terra_current, projections, time = years,
+                                   center = c(0, 0), sensitivity = c(1, 1),
+                                   scale = FALSE, preprocess = FALSE)
+    bounds <- function(metric, ...) {
+      p <- plot_climniche_departure_map(timing, metric = metric, ...)
+      p$scales$get_scales("fill")$limits
+    }
+    stopifnot(identical(bounds("first_boundary_exceedance"), range(years)),
+              identical(bounds("first_persistent_departure", persistence = 2), c(2030, 2070)),
+              identical(bounds("first_persistent_departure", persistence = 4), c(2029.5, 2030.5)),
+              identical(bounds("first_boundary_exceedance", limits = c(2000, 2100)), c(2000, 2100)),
+              identical(bounds("boundary_exceedance_projection_fraction"), c(0, 1)))
+  }
 }

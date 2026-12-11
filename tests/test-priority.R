@@ -63,6 +63,7 @@ priority_fit <- fit_climniche(
 )
 priority <- climniche_priority(priority_fit)
 stopifnot(inherits(priority, "climniche_priority"))
+stopifnot(identical(priority$table$cell, seq_len(nrow(priority_fit$current))))
 stopifnot(sum(priority$table$included) == sum(
   priority_fit$occupied_weight > 0 & priority_fit$niche_distance_change > 0
 ))
@@ -277,6 +278,20 @@ if (requireNamespace("terra", quietly = TRUE)) {
     spatial_fit$niche_distance_change > 0
   stopifnot(all(is.finite(rank_values[expected_ranked])))
   stopifnot(all(is.na(rank_values[!expected_ranked])))
+
+  mask <- c(1L, 9L, 17L)
+  masked_future <- future
+  fv <- terra::values(future)
+  fv[mask, 1L] <- NA_real_
+  terra::values(masked_future) <- fv
+  masked_fit <- fit_climniche_terra(current, masked_future, occupied = suitability,
+                                   sensitivity = rep(1, 6), preprocess = FALSE)
+  screen <- climniche_priority(masked_fit, exposure = "climate_change_amount")
+  ids <- screen$table$cell
+  stopifnot(identical(ids, setdiff(seq_len(terra::ncell(template)), mask)),
+            identical(ids, climniche_table(masked_fit, scope = "all")$cell),
+            all(terra::values(screen$rasters$pareto_rank)[ids, 1] == screen$table$pareto_rank),
+            all(is.na(terra::values(screen$rasters$pareto_rank)[mask, 1])))
 
   spatial_value_priority <- climniche_priority(
     spatial_fit,

@@ -15,7 +15,7 @@ Two locations can experience the same climatic change yet reach different
 conditions relative to a species' current climate. `climniche` measures both
 the amount of local change and where that change takes each location.
 
-```{r concept-figure, echo = FALSE, out.width = "100%"}
+```{r concept-figure, echo = FALSE, purl = FALSE, out.width = "100%"}
 knitr::include_graphics("../man/figures/climniche-concept.jpg")
 ```
 

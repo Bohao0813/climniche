@@ -1,5 +1,5 @@
 <p align="center" style="margin-top: 28px; margin-bottom: 24px;">
-  <img src="man/figures/climniche-hex.svg" width="190" alt="climniche logo" />
+  <img src="man/figures/climniche-hex.png" width="190" alt="climniche logo" />
 </p>
 
 # climniche

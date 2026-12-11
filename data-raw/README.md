@@ -18,7 +18,7 @@ that series' 2050 fit for both rankings and writes the table and map together.
 The main case-study script downloads OBIS occurrence records and Bio-ORACLE v3
 environmental layers. The time-series script reuses its fitted suitability
 surface. `mediterranean_iho_mrgid1905.geojson` is the IHO Mediterranean Sea
-area (Marine Regions MRGID 1905) used by all four scripts.
+area (Marine Regions MRGID 1905) used in the case study.
 
 Bio-ORACLE v3 should be cited as Assis et al. (2024), *Global Ecology and
 Biogeography* 33, e13813
@@ -33,14 +33,15 @@ simplified geometry and the source geometry selected the same cells at the
 example raster resolution. SHA-256:
 `21FFA785F1D3CDC20CBCBF398B46C42C0F4923306A3DF20E6910CB4468D63479`.
 
-Raw downloads stay under `../../data-raw/`. Model outputs, including any
+Raw downloads stay under `output/raw_downloads/`. Model outputs, including any
 manuscript PDF/SVG/TIFF copies, are written under `output/`. Neither location is
 included in the CRAN source package. The prepared tables used by the vignette,
 including the fitted climatic metric weights, are stored under
 `inst/extdata/mediterranean_anchovy/`.
 
-Set `CLIMNICHE_CASE_RUN` to reuse a named output directory when running the
-downstream contribution, screening and time-series scripts.
+All five scripts use the installed package and share the run directory
+`output/mediterranean_anchovy/default/`. To keep a separate run, set
+`CLIMNICHE_CASE_RUN` to the same name for all five scripts.
 
 ## Conceptual figure
 
