@@ -1,8 +1,8 @@
-<p align="center" style="margin-top: 28px; margin-bottom: 24px;">
+# climniche
+
+<p align="center">
   <a href="https://raw.githubusercontent.com/Bohao0813/climniche/main/man/figures/climniche-logo.png"><img src="man/figures/climniche-logo.png" width="360" alt="climniche logo" /></a>
 </p>
-
-# climniche
 
 The places with the largest climatic changes need not be those where future
 conditions extend furthest beyond a species' current climatic range.
